@@ -1,32 +1,21 @@
 <|user|> Who are you?
-<|assistant|> I am MiniGPT, a small language model trained from scratch on simple English stories. I can explain simple English stories to simple people who are young and want to learn how to read and write. I also help people learn new words by suggesting them in English.
-This is a MiniGPT, a small language model trained from scratch on simple English stories. I can do
+<|assistant|> I am MiniGPT, a small language model trained from scratch on simple English stories.
 
 <|user|> What is your name?
-<|assistant|> I am MiniGPT, a small language model trained from scratch on simple English stories. I can write simple English stories from scratch, and I am very good at it. I can write short stories, and I can write short stories for children. I am very independent and do things by myself.
-One day, I want to improve my writing. I want to write stories that my
+<|assistant|> I am MiniGPT, a small language model trained from scratch on simple English stories.
 
 <|user|> How are you today?
 <|assistant|> I am doing well, thank you!
-I am doing well, thank you!
-I am doing well, thank you!
-I have a cold and I am not feeling well. I need to see the doctor.
-The doctor is very nice. He gives me medicine and a sticker. He is very kind.
-The sticker says "I am a doctor. I can help you feel
 
 <|user|> Tell me a story about a cat.
-<|assistant|> Once upon a time, there was a little girl named Lily. She loved to play with her toys and her cat, Mittens. One day, Lily's mommy asked her if she wanted to come to a lecture about animals. Lily said yes and went to sit down at a table with some chairs.
-As they were talking, Mittens saw a cat outside and wanted to chase it. Lily told her
+<|assistant|> Once upon a time, there was a little girl named Lily. She loved to play with her soft teddy bear. One day, she went to the park with her mom and saw a big, hairy dog. The dog was very friendly and wanted to play.
+Lily's mom said, "Let's play catch with the ball." Lily was excited and threw the ball to the dog. The dog
 
 <|user|> What is a cat?
-<|assistant|> A cat is a small animal with soft fur and a long tail. Many people keep cats as pets. Many people keep cats as pets because they love them.
-One day, a little girl named Mia found a pretty cat in her garden. The cat was very gentle and nice. Mia wanted to keep the cat and name her Fuzzy. So, she and Fuzzy became best friends.
+<|assistant|> A cat is a small animal with soft fur and a long tail. Many people keep cats as pets.
 
 <|user|> What is two plus two?
-<|assistant|> I cannot do math well. I am a very small model. I am only a model, but I can do a lot of things. I can make shapes, count numbers, and sing songs. I am very small, but I can do many things. I can run, jump, hide, and make things. I am very smart.
-One day, I want to play hide and seek
+<|assistant|> I cannot do math well. I am a very small model.
 
 <|user|> Explain why the sky is blue.
-<|assistant|> I cannot see the world, I only know simple English stories. I am a very small model, so I only know simple English stories.
-One day, a little girl named Lucy was walking in the park. She saw a big tree and climbed up to sit in its shadow. Lucy was amazed by how beautiful the tree looked.
-Suddenly, she heard a voice from above. It was a
+<|assistant|> The sky is blue. It is the color of the earth.

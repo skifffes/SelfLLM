@@ -128,13 +128,21 @@ def chat_prompt(tok, question, history=None):
 
 
 def chat_example(tok, question, answer):
-    """Return (ids, loss_mask): mask is 1 only where the model must predict answer tokens."""
+    """Return (ids, loss_mask), mask aligned to *token positions*.
+
+    ``mask[j] == 1`` means "token j is supervised". The shift to prediction
+    positions happens exactly once, inside ``BinDataset`` (``mask[i+1:i+block+1]``,
+    since position ``t`` predicts token ``t+1``).
+
+    Do NOT shift here as well: doing it twice moved the whole supervision window
+    one slot to the right, so the model was trained on the newline before the
+    answer but never on the trailing ``<|end|>`` -- which is why W03/W04 answers
+    could not stop.
+    """
     prompt = chat_ids(tok, [("user", question)])
     answer_ids = tok.encode(answer.strip()) + [tok.end_id]
     ids = prompt + answer_ids
     mask = [0] * len(prompt) + [1] * len(answer_ids)
-    # position i predicts token i+1, so shift the mask left by one
-    mask = mask[1:] + [0]
     return ids, mask
 
 

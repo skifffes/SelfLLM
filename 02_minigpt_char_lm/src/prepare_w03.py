@@ -87,6 +87,20 @@ DEFINITIONS = {
     "family": "A family is a group of people who love each other, like a mother, a father and a child.",
 }
 
+# Questions that NEVER appear in `identity_pairs()`: they are held out of training
+# and added to the val split only, so val loss / chat probes can tell apart
+# "memorised the template" from "generalises to a new phrasing".
+IDENTITY_HOLDOUT = [
+    ("Tell me who you are.", IDENTITY_ANSWER),
+    ("May I ask your name?", IDENTITY_ANSWER),
+    ("Describe yourself in one sentence.", IDENTITY_ANSWER),
+    ("Do you have an identity?", IDENTITY_ANSWER),
+    ("Who am I speaking with?", IDENTITY_ANSWER),
+    ("What sort of program are you?", "I am MiniGPT, a small language model."),
+    ("Is MiniGPT a person?", "No, I am not a human. I am MiniGPT, a small language model."),
+    ("Are you self-aware?", "No, I have no body and no feelings. I am only a language model that predicts words."),
+]
+
 CANNOT = [
     (["Can you write code?", "Can you program?", "Write a Python program."],
      "I cannot write code. I am a very small model and I only know simple English stories."),
@@ -277,6 +291,11 @@ def build_sft(tok, instruct_path, out_prefix, block_size, n_stories, identity_re
     log(f"[sft] {len(examples)} story examples, {story_tokens/1e6:.2f}M tokens")
 
     pairs = identity_pairs()
+    train_questions = {q for q, _ in pairs}
+    holdout = [(q, a) for q, a in IDENTITY_HOLDOUT if q not in train_questions]
+    if len(holdout) != len(IDENTITY_HOLDOUT):
+        leaked = [q for q, _ in IDENTITY_HOLDOUT if q in train_questions]
+        raise SystemExit(f"held-out identity question leaked into training: {leaked}")
     per_copy = sum(len(chat_example(tok, q, a)[0]) for q, a in pairs)
     log(f"[sft] {len(pairs)} identity pairs, {per_copy} tokens per copy")
 
@@ -290,14 +309,17 @@ def build_sft(tok, instruct_path, out_prefix, block_size, n_stories, identity_re
         sft.extend(chat_example(tok, q, a) for q, a in pairs)
     order = rng.permutation(len(sft))
     sft = [sft[i] for i in order]
+    # never trained on, so val loss here measures generalisation to new phrasings
+    val_examples.extend(chat_example(tok, q, a) for q, a in holdout)
+    log(f"[sft] {len(holdout)} held-out identity questions -> val only")
     rng.shuffle(val_examples)
 
-    n_train = pack(sft, out_prefix + "_train", block_size, seed=seed)
-    n_val = pack(val_examples, out_prefix + "_val", block_size, seed=seed + 1)
+    n_train = pack(sft, out_prefix + "_train", block_size, seed=seed, end_id=tok.end_id)
+    n_val = pack(val_examples, out_prefix + "_val", block_size, seed=seed + 1, end_id=tok.end_id)
     return n_train, n_val
 
 
-def pack(examples, prefix, block_size, seed=0):
+def pack(examples, prefix, block_size, seed=0, end_id=None):
     ids_chunks, mask_chunks, cur_ids, cur_mask = [], [], [], []
     total = 0
     for ids, mask in examples:
@@ -307,6 +329,12 @@ def pack(examples, prefix, block_size, seed=0):
         if len(ids) > block_size:
             ids = ids[:block_size]
             mask = mask[:block_size]
+            # Most stories here are 4000 tokens vs block_size 512, so naive truncation
+            # deletes the trailing <|end|> from nearly every example and the model
+            # never sees a stop token. Re-attach it as the last supervised token.
+            if end_id is not None and int(ids[-1]) != end_id:
+                ids = ids[:block_size - 1] + [end_id]
+                mask = mask[:block_size - 1] + [1]
         # never let a window start inside an answer only; simple greedy packing is enough
         cur_ids.extend(ids)
         cur_mask.extend(mask)

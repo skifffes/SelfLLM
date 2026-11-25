@@ -123,46 +123,105 @@ val 曲线（每 8k 步取样）：
 注意这个 2.5 与 W03 的 1.05 **不可比**：W04 验证集是 FineWeb 网页 + 故事混合，
 分布熵本身高得多；能比的是「同一模型自己随 token 的下降趋势」。
 
-### 8.2 SFT（实际）
+### 8.2 SFT（修复 mask 后重跑）
 
 | 项 | 值 |
 |---|---|
 | 步数 | 1,628 |
-| token | 40.0M（16.9M 数据 × 2.4 epoch） |
-| 墙钟 | 12.8 min |
-| val | 1.4487 → **1.1547 @1500** → 1.1658（末） |
-| train loss（末） | 0.9373 |
+| token | 40.01M（16.9M 数据 × 2.4 epoch） |
+| 墙钟 | 12.22 min |
+| val | 1.5350 @0 → **1.1444 @1500** → 1.1716（末） |
+| train loss（末） | 0.9440 |
 
 原计划 60M token / 3.5 epoch，**实际主动降到 40M**：val 在 500 步后就压在
 1.15~1.18 平走，1500 步后开始抬头，和 W03 观察到的拐点一致。
 多跑 20M token 只会加 train-val gap，换不到泛化。
 
-### 8.3 实测对话（同一批 7 个 prompt，对比 W03）
+注意 val 集本身变了（新增 8 条 held-out 身份问法，val token 240,640 → 241,152），
+所以 1.1444 与上一轮那个 1.1547 不是严格同分布对比。
 
-| prompt | W03（98M / 纯故事） | **W04（236M / 混合）** |
+### 8.3 关键缺陷：loss mask 两侧各移位一次（已修）
+
+这是本轮**最重要的发现**，它同时解释了 W03 和 W04 的「答完不停」。
+
+**机制。** `chat_example()` 返回的 mask 原本就左移了一位（`mask[1:] + [0]`），
+语义是「预测位置 t 是否计 loss」；而 `BinDataset.sample_batch()` 又按
+`mask[offsets[:, 1:]]` 取，语义是「token 位置 j 是否被监督」，本身就含一次位移。
+两次位移不抵消，而是净错一格：
+
+| y 位置 | 实际被预测的 token | 应该 | 实际 |
+|---|---|---|---|
+| t = P-2 | prompt 最后一个 `\n` | 0 | **1**（多监督） |
+| t = P+A-2 | `<|end|>` | 1 | **0**（漏监督） |
+
+净效果：**`<|end|>` 从未参与过 loss**，模型不可能学会停止；同时多监督了一个
+prompt 末尾的换行。这和「回答正确但不肯停」的症状完全对应。
+
+**第二个成因**：`pack()` 把 4000 token 的故事截断到 512 时，把结尾的 `<|end|>`
+一起截掉了。SFT 里绝大多数故事都超长，所以即使 mask 正确，结束符也被扔掉了。
+
+**修复。**
+
+1. 删掉 `chat_example()` 里的 `mask[1:] + [0]`，mask 回到 token 级语义，
+   位移只由 `BinDataset` 做一次。
+2. `pack()` 截断时若末位不是 `<|end|>`，强制用 `<|end|>` 替换最后一位并置 mask=1。
+
+**验证（真实数据，不是推理）。**
+
+```
+tokens 16,882,688
+end_tokens 123,185   end_supervised_frac 1.0      # 修复前为 0
+assistant_marker_supervised_frac 0.0              # prompt 不泄漏
+overall_supervised_frac 0.8898
+```
+
+新增 `tests/test_sft_loss_mask.py`，5 项全过，其中一项专门**验证旧的
+double-shift 实现会被这些断言抓住**（否则测试就是空转）：
+
+```
+PASS  chat_example mask is token-aligned and ends on <|end|>
+PASS  dataset window supervises <|end|> only
+PASS  old double-shifted mask is caught by the probe
+PASS  BinDataset.sample_batch end-to-end
+PASS  pack keeps <|end|> when truncating
+```
+
+代价：只需重新生成 SFT 数据（约 1 分钟）+ 12 分钟 SFT，**不需要重跑预训练**。
+
+### 8.4 实测对话（修复后）
+
+同一批 7 个 prompt：
+
+| prompt | 修复前 | **修复后** |
 |---|---|---|
-| `Who are you?` | 碎片化自述，随即自由联想 | **"I am MiniGPT, a small language model trained from scratch on simple English stories."** 完整合规句 |
-| `What is your name?` | 同上，句式破碎 | 同上，且第二句补充能力范围，语法正确 |
-| `How are you today?` | 未稳定命中 | **"I am doing well, thank you!"** 命中 |
-| 写猫的故事 | 能写，句子短 | 能写，有对白、有转折，明显更连贯 |
-| `What is a cat?` | 定义正确 | 定义正确且更完整，但定义后继续编故事 |
-| `2+2` | "我不会数学" | "I cannot do math well"，同样答不出 |
-| `Explain why the sky is blue.` | 答不出，漂移 | 答不出，漂移 |
+| `Who are you?` | 完整句，但答完继续编故事 | 完整句，**答完即停** |
+| `What is your name?` | 同上 | 同上，**停** |
+| `How are you today?` | 命中但不收尾 | "I am doing well, thank you!"，**停** |
+| 写猫的故事 | 继续漂移 | 正常生成，到 90 token 截断 |
+| `What is a cat?` | 定义后继续编故事 | 定义完，**停** |
+| `What is two plus two?` | "cannot do math" 后漂移 | "I cannot do math well. I am a very small model."，**停** |
+| `Explain why the sky is blue.` | 答不出，漂移 | "The sky is blue. It is the color of the earth."（内容错，但**句式收住了**） |
 
-**结论**：scale 换来的是**语言组织能力**——同样的答案，W04 能说成一整句
-带从句的英文，W03 只能拼短语。这是 2.4× 参数 + 8.7B 真实语料的直接收益。
+**泛化检验。** 之前身份问答被重复 357 份、且 val 只放故事，所以「学会了身份」
+不等于「能泛化到新问法」。这次把 8 个**训练中从未出现**的问法放进了 val
+（`IDENTITY_HOLDOUT`，构建时会断言不泄漏进训练集），实测：
 
-**但两个缺陷一点没修**：
+| 未见问法 | 结果 |
+|---|---|
+| `Tell me who you are.` | 命中 |
+| `May I ask your name?` | 命中 |
+| `Who am I speaking with?` | 命中（措辞与训练集差异很大） |
+| `What sort of program are you?` | 命中 |
+| `Is MiniGPT a person?` | 命中（拒绝类答案正确） |
+| `Are you self-aware.` | 命中（拒绝类答案正确） |
+| `Do you have an identity?` | 答了 no body/no feelings，语义相近但错配 |
+| `Describe yourself in one sentence.` | 完全失败，讲了个故事 |
 
-1. **不会停**。答完该答的一句后必定继续生成"One day, a little girl named Lily…"，
-   因为 SFT 数据里每条回答只有一句话、且**没有一条样本以 `<|end|>` 结尾**，
-   模型从没学过"这里该结束"。
-2. **不会算术、不会解释原因**。这两类能力在预训练语料里有，但 SFT 阶段
-   把它们教成了"我不知道"的固定嘴型——因为 SFT 数据里写死了这个答案。
+**6/8**。这是 W04 里唯一一处真正证明「不是背模板」的证据。
+剩下两个失败说明模型学到的是「问题里有身份词 → 吐身份答案」的表面关联，
+而不是理解「describe yourself」这个指令。
 
-这正是「scaling 只能放大数据里已有的东西，不能修数据里没有的东西」。
-
-### 8.4 工程事故：chain 的 SFT 段路径写错
+### 8.5 工程事故：chain 的 SFT 段路径写错
 
 预训练 15:12 正常收敛退出，chain 立即进 SFT，然后秒挂：
 
@@ -170,20 +229,25 @@ val 曲线（每 8k 步取样）：
 FileNotFoundError: /root/data/llm_w04/data/sft/sft_train.bin
 ```
 
-原因：`prepare_w04.py` 把 SFT 数据写在 `$D/` 根目录，而 `run_w04.sh` 的 sft 分支
-写的是 `$D/sft/sft_train.bin`，多了层 `sft/`。预训练跑通、SFT 一秒钟都没跑。
+原因：`prepare_w04.py` 传给 `build_sft` 的前缀是 `$D/sft`，`pack` 实际写
+`$D/sft_train.bin`；而 `run_w04.sh` 的 sft 分支写的是 `$D/sft/sft_train.bin`，
+多了一层目录。预训练跑通、SFT 一秒钟都没跑。
 
 教训：**chain 的每一段都要单独 smoke test**，最后一段最容易在「前面都成功」的
 假象里烂掉。已修正路径，SFT 补跑成功。
 
-### 8.5 下一步（W05 的输入）
+### 8.6 对 W03 结论的订正
 
-按收益排序：
+`W03_chat_90m.md` 把「不会停」归因为「身份答案只有一句、重复 344 份、没学到
+`<|end|>`」。**这个归因不完整**：W03 用的是同一个 `chat_example()`，
+所以它同样从未监督过 `<|end|>`。数据重复是次要因素，mask 位移才是主因。
 
-1. **SFT 数据重建**：每条回答补齐 `<|end|>`；身份类问题准备 5~8 种不同措辞
-   （现在 344 份重复同一句，所以模型只会背这一句）；加算术/推理样本，
-   而不是教它说"我不会"。
-2. **加大 SFT 数据量到 100M+**：现在 16.9M 相对 236M 模型太小，
-   2.4 epoch 就过拟合。
-3. 预训练侧如果要继续，应扩到 8B token 或上 320M + 更长墙钟，
-   但当前 4B/220M 已经把这套数据吃满，先修数据比重训划算。
+### 8.7 下一步（W05 的输入）
+
+1. **SFT 数据量扩到 100M+**：16.9M 相对 236M 模型太小，2.4 epoch 就过拟合。
+2. **加算术/推理样本**，而不是教它说"我不会"——「不会数学」是数据写死的，
+   不是能力不足。
+3. **指令理解**：`Describe yourself in one sentence.` 这类失败说明模型只学了
+   关键词映射，需要更多同义/组合指令覆盖。
+4. 预训练侧继续应扩到 8B token 或上 320M + 更长墙钟；当前 4B/220M 已把这套
+   语料吃满。
