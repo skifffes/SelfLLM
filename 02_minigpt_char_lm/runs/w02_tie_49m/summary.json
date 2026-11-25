@@ -1,0 +1,17 @@
+{
+  "run": "runs/w02_tie_49m",
+  "tag": "tie_49m",
+  "steps": 814,
+  "planned_steps": 814,
+  "stopped_by": "max_steps",
+  "final_val_loss": 1.4963,
+  "best_val_loss": 1.4963,
+  "wall_min": 3.66,
+  "train_tokens": 20004864,
+  "est_flops": 5954.14,
+  "peak_vram_mb": 6791,
+  "params_non_emb": 49236480,
+  "params_total": 49605760,
+  "grad_accum": 2,
+  "effective_batch_tokens": 24576
+}

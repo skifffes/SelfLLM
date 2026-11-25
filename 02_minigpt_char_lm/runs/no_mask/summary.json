@@ -1,0 +1,9 @@
+{
+  "run": "runs/no_mask",
+  "tag": "no_causal_mask",
+  "steps": 600,
+  "final_val_loss": 0.8874,
+  "wall_min": 0.28,
+  "peak_vram_mb": 855,
+  "params_non_emb": 3176192
+}

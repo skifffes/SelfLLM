@@ -1,0 +1,37 @@
+{
+  "tag": "nopos_24m",
+  "model": {
+    "d_model": 512,
+    "n_head": 8,
+    "n_layer": 8,
+    "block_size": 512,
+    "batch_size": 32,
+    "grad_accum": 2,
+    "dropout": 0.0
+  },
+  "train": {
+    "max_steps": 611,
+    "lr": 0.0003,
+    "min_lr_ratio": 0.1,
+    "warmup": 100,
+    "weight_decay": 0.01,
+    "grad_clip": 1.0,
+    "eval_interval": 25,
+    "eval_iters": 40,
+    "log_interval": 25,
+    "sample_tokens": 300,
+    "time_budget_min": 45.0,
+    "tokens_per_step": 32768,
+    "token_budget": 20000000
+  },
+  "flags": {
+    "use_pos_emb": false,
+    "use_causal_mask": true,
+    "tie_weights": false,
+    "bf16": true,
+    "seed": 1337,
+    "device": "cuda"
+  },
+  "params_non_emb": 25253376,
+  "vocab_size": 65
+}

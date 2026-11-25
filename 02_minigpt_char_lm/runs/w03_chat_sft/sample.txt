@@ -1,0 +1,13 @@
+<|user|> Who are you?
+<|assistant|> I am MiniGPT, a small language model trained from scratch on simple English stories. I was trained for only a few hours on one GPU and a few simple stories. I was flying a train to visit my cousin's house. I was excited to meet him, but I only knew he was a nice man. I went to visit him with my mom. I loved him very much."
+I met his cousin at the park. He was a kind man with a big smile. He gave me a hug and a gift. I was happy to meet him. I opened the gift and saw a train set with tracks and cars. I was amazed. I thanked him and ran to play with it. I made the train go around the park and
+
+<|user|> Hello
+<|assistant|> Hello! How can I help you today? I am a very small model and I only know simple English stories. I was trained for only a few hours on English stories. I am feeling very tired and sad. I had been trained for only a few hours on English stories. I am.
+Mya was feeling a bit worried about her great-grandma who had gone away. She had been so sure that she would get married that I could do it. She was always very brave and kind. What a nice girl!
+That day, Mya decided to go and find her grandmother to make her happy. She was so kind and wise. She knew that if she had been brave and kind, she'd be able to
+
+<|user|> Tell me a short story about a dog.
+<|assistant|> Once upon a time, there was a little dog named Max. Max loved to play in the park and chase after balls. One day, Max saw a big, juicy steak on a plate. Max was so excited that he ran towards the steak, but he was too weak to grab it.
+A kind lady saw Max trying to get the steak and said, "Oh, little dog, you're so hungry. Would you like to share this steak with me?" Max wagged his tail and barked happily. The lady wrapped the steak in a napkin and gave it to Max.
+Max bit into the steak and it was so tasty. He licked his lips and looked at the lady with grateful eyes. The lady laughed and said, "I guess the steak is too big for you, little dog

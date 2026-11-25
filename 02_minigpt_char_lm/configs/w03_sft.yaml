@@ -1,0 +1,15 @@
+# W03 stage 2: SFT on chat-formatted TinyStories-Instruct + identity Q/A.
+# Start from the pretraining checkpoint via --init-from.
+model:
+  preset: w03_90m
+  dropout: 0.0
+train:
+  lr: 1.0e-4
+  min_lr_ratio: 0.05
+  warmup: 100
+  weight_decay: 0.0
+  grad_clip: 1.0
+  eval_interval: 500
+  eval_iters: 20
+  log_interval: 20
+  sample_tokens: 160

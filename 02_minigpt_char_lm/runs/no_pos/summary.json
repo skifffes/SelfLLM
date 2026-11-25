@@ -1,0 +1,9 @@
+{
+  "run": "runs/no_pos",
+  "tag": "no_pos_emb",
+  "steps": 600,
+  "final_val_loss": 2.2395,
+  "wall_min": 0.28,
+  "peak_vram_mb": 854,
+  "params_non_emb": 3176192
+}

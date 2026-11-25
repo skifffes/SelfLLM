@@ -1,0 +1,17 @@
+{
+  "run": "runs/w02_tie_24m",
+  "tag": "tie_24m",
+  "steps": 611,
+  "planned_steps": 611,
+  "stopped_by": "max_steps",
+  "final_val_loss": 1.5774,
+  "best_val_loss": 1.5774,
+  "wall_min": 3.07,
+  "train_tokens": 20021248,
+  "est_flops": 3065.12,
+  "peak_vram_mb": 6319,
+  "params_non_emb": 25220096,
+  "params_total": 25515520,
+  "grad_accum": 2,
+  "effective_batch_tokens": 32768
+}

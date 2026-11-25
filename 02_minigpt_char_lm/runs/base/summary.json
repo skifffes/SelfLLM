@@ -1,0 +1,9 @@
+{
+  "run": "runs/base",
+  "tag": "full",
+  "steps": 600,
+  "final_val_loss": 2.1317,
+  "wall_min": 0.29,
+  "peak_vram_mb": 855,
+  "params_non_emb": 3176192
+}

@@ -1,0 +1,25 @@
+<|user|> Who are you?
+<|assistant|> Lucy was a child, who was three years old, and she was very cute.
+One day, the child was walking in the park with her mom. Suddenly, a big, scary man with a big stick came out of nowhere.
+Lucy's mom yelled at the man, "What are you doing here? You must go home!"
+The man did not go away. He looked angry.
+Lucy's mom said to her daughter, "Let's leave. We better go home."
+But the man stayed and kept coming closer.
+Lucy and her mom left the park and ran away as fast as they could. But the man kept chasing them.
+Eventually, the man caught them. He said, "You will stay here forever!"
+And then the man took them away
+
+<|user|> Hello
+<|assistant|> Sam and his dad were walking in the park. Sam was looking around and saw a big yellow bird. He shouted, “Hey there, bird!” The bird said, “Good morning!”
+Sam asked his dad, “What are you doing?” His dad replied, “I am looking for something important.” 
+Sam asked, “What are you looking for?” His dad said, “I’m looking for the yellow bird. I can’t find it anywhere.” 
+Sam was excited. “I can help you find it,” he said. He looked around and he saw something yellow. He shouted “Look, there’s the bird!”
+His dad smiled and said, “Good job, Sam! You’ve found the yellow bird.” Sam was proud and shouted,
+
+<|user|> Tell me a short story about a dog.
+<|assistant|> The dog was walking in the park one day. He was so happy. He loved to play and explore. Suddenly, he saw something. It was a cat. The cat had a yummy snack in her mouth. She was taking a bite out of something sweet. Tell wanted to try it too.
+The cat said, “That’s my snack. You can’t have it.”
+Tell said, “Please? I am so hungry.”
+The cat said, “No, that’s not fair. You should share.”
+Tell thought about it for a moment. Tell decided to share the snack with the cat. The cat said, “Okay, you can have half of the snack.”
+Tell and the cat enjoyed their snack together. Tell
