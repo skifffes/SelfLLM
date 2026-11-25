@@ -2,15 +2,15 @@
 
 Every block is deliberately explicit (no F.scaled_dot_product_attention, no
 nn.MultiheadAttention) so the Q/K/V split, the causal mask and the residual
-grid stay readable, and so the two ablations of week 2 -- dropping the causal
-mask and dropping positional embeddings -- are one boolean each.
+grid stay readable, and so the two ablations of experiment 1 -- dropping the
+causal mask and dropping positional embeddings -- are one boolean each.
 
 This file only does the "assembly": Linear/Embedding wiring, residual grid,
 loss, sampling. The three interesting pieces live in `core_gpt.py`:
 
     build_causal_mask / attention / block_forward
 
-`W02_CORE=reference` switches them to the known-good implementation in
+`E1_CORE=reference` switches them to the known-good implementation in
 `core_gpt_reference.py` (that is what produced the numbers in README).
 """
 
@@ -21,7 +21,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-_CORE = os.environ.get("W02_CORE", "student").strip().lower()
+_CORE = os.environ.get("E1_CORE", "student").strip().lower()
 if _CORE == "reference":
     from core_gpt_reference import attention, block_forward, build_causal_mask
 else:

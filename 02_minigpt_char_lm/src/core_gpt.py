@@ -1,4 +1,4 @@
-"""===== 你要写的核心代码（W02 练习版）=====
+"""===== 你要写的核心代码（E1 练习版）=====
 
 MiniGPT 里最核心、也最容易写错的三块被抽到这里，其余代码（Linear/Embedding
 组装、训练循环、采样、形状文档）都已经写好并且能跑：
@@ -20,8 +20,8 @@ MiniGPT 里最核心、也最容易写错的三块被抽到这里，其余代码
 
 想先看答案：`src/core_gpt_reference.py`（建议写完再看，或者干脆删掉）。
 想直接跑已记录的实验结果（24M / 49M 那批数字）：
-        Linux/macOS   W02_CORE=reference python src/train.py ...
-        Windows       $env:W02_CORE="reference"; python src/train.py ...
+        Linux/macOS   E1_CORE=reference python src/train.py ...
+        Windows       $env:E1_CORE="reference"; python src/train.py ...
 """
 
 import math

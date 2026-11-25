@@ -1,6 +1,6 @@
 """Causal mask correctness tests (no pytest needed: `python tests/test_mask.py`).
 
-RTX4090_EXPERIMENT_UPGRADE.md §3 W02 lists "Causal Mask 正确性单测" as required.
+RTX4090_EXPERIMENT_UPGRADE.md §3 E1 lists "Causal Mask 正确性单测" as required.
 Three checks:
   1. attention weights are strictly lower-triangular and each row sums to 1;
   2. logits at position t never depend on tokens at position > t;
@@ -87,6 +87,6 @@ if __name__ == "__main__":
     if FAILED:
         print(f"\n{len(FAILED)} test(s) failed: {FAILED}")
         print("提示: 若原因是 core_gpt.py 的三个 TODO，先把它写完；")
-        print("      或 W02_CORE=reference python tests/test_mask.py 直接跑参考实现。")
+        print("      或 E1_CORE=reference python tests/test_mask.py 直接跑参考实现。")
         sys.exit(1)
     print("\nall causal-mask tests passed")

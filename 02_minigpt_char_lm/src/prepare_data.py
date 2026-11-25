@@ -93,7 +93,7 @@ def main():
     tok.save(os.path.join(args.out_dir, "tokenizer.json"))
 
     with open(os.path.join(args.out_dir, "data_card.md"), "w", encoding="utf-8") as f:
-        f.write("# W02 data card\n\n")
+        f.write("# E1 data card\n\n")
         f.write(f"- source: {source_note}\n")
         f.write(f"- chars: {len(text):,}\n")
         f.write(f"- vocab: {tok.vocab_size}\n")

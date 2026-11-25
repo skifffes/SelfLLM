@@ -1,0 +1,41 @@
+# E1 / RTX 4090 主实验配置（对应 RTX4090_EXPERIMENT_UPGRADE.md §3 E1 与 §4.2）
+# 用法：python src/train.py --preset e1_24m --out-dir runs/e1_main --max-tokens 10000000
+
+project: LLM_Atlas_V3
+active_experiment: E1
+preferred_gpu: RTX_4090
+fallback_gpu: RTX_5060
+a40_allowed: false        # 必须用户明确授权才可为 true
+seed: 1337
+dtype: bf16               # 不支持时 train.py 自动退回 fp32
+attention_backend: manual # 手写 Q/K/V + 因果掩码，E3 再与 SDPA 对照
+max_gpu_memory_gb_target: 21
+max_single_run_minutes: 120
+smoke_test_minutes: 10
+save_best_checkpoint_only: false   # 当前实现每个 eval 点覆盖 ckpt.pt，便于回滚
+keep_full_training_logs: true
+allow_automatic_model_scale_up: false
+allow_public_server: false
+
+# ---- 模型档位（train.py --preset）----
+# e1_24m: 8 层 / d_model 512 / 8 头 / ctx 512  -> 约 25.2M 参数（不含 embedding）
+# e1_49m: 10 层 / d_model 640 / 8 头 / ctx 512 -> 约 49.3M 参数
+model:
+  preset: e1_24m
+  block_size: 512
+  batch_size: 32
+  grad_accum: 2            # 有效 batch = 32 * 2 * 512 = 32768 tokens
+  dropout: 0.0
+
+train:
+  max_steps: 306           # 由 --max-tokens 10000000 / (32*512) 推出；与墙钟预算取先到者
+  lr: 3.0e-4
+  min_lr_ratio: 0.1
+  warmup: 100
+  weight_decay: 0.01
+  grad_clip: 1.0
+  eval_interval: 25
+  eval_iters: 40
+  log_interval: 25
+  sample_tokens: 300
+  time_budget_min: 45      # 硬墙钟上限，超出即停并落盘

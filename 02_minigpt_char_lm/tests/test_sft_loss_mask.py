@@ -1,6 +1,6 @@
 """SFT loss-mask alignment tests (no pytest needed: `python tests/test_sft_loss_mask.py`).
 
-Regression for the W03/W04 double-shift bug
+Regression for the E2/E3 double-shift bug
 -------------------------------------------
 ``chat_example()`` used to return a mask already shifted to prediction positions
 (``mask[1:] + [0]``), while ``BinDataset.sample_batch()`` shifts again by reading
@@ -29,7 +29,7 @@ import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
 from data import BinDataset, chat_example, chat_ids  # noqa: E402
-from prepare_w03 import pack  # noqa: E402
+from prepare_sft import pack  # noqa: E402
 
 FAILED = []
 

@@ -2,14 +2,14 @@
 
 Two tokenizer families are supported:
 
-* ``CharTokenizer``  -- the W02 character-level tokenizer (unchanged).
-* ``HFBpeTokenizer`` -- byte-level BPE from HuggingFace ``tokenizers``, used by W03.
+* ``CharTokenizer``  -- the E1 character-level tokenizer (unchanged).
+* ``HFBpeTokenizer`` -- byte-level BPE from HuggingFace ``tokenizers``, used by E2.
 
 Two dataset families:
 
-* ``NextTokenDataset`` -- windows over an in-memory tensor (W02, char level).
+* ``NextTokenDataset`` -- windows over an in-memory tensor (E1, char level).
 * ``BinDataset``       -- windows over a ``uint16`` memmap, optionally with a
-  per-token loss mask (W03 pretrain + SFT).
+  per-token loss mask (E2 pretrain + SFT).
 """
 
 import json
@@ -55,7 +55,7 @@ class CharTokenizer:
 
 
 # --------------------------------------------------------------------------- #
-# BPE (W03)
+# BPE (E2)
 # --------------------------------------------------------------------------- #
 
 EOT = "<|endoftext|>"
@@ -136,7 +136,7 @@ def chat_example(tok, question, answer):
 
     Do NOT shift here as well: doing it twice moved the whole supervision window
     one slot to the right, so the model was trained on the newline before the
-    answer but never on the trailing ``<|end|>`` -- which is why W03/W04 answers
+    answer but never on the trailing ``<|end|>`` -- which is why E2/E3 answers
     could not stop.
     """
     prompt = chat_ids(tok, [("user", question)])
@@ -243,7 +243,7 @@ class BinDataset(Dataset):
 
 
 class MixedBinDataset:
-    """Weighted mix of several ``.bin`` corpora (W04: TinyStories + FineWeb-Edu).
+    """Weighted mix of several ``.bin`` corpora (E3: TinyStories + FineWeb-Edu).
 
     Each sample independently draws a source, so every batch already has the target
     ratio -- no need to physically interleave the files when the ratio changes.

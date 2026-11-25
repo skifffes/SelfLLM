@@ -1,7 +1,7 @@
 """参考答案：`src/core_gpt.py` 里三个核心函数的完整实现。
 
 用途有两个：
-  1. `W02_CORE=reference` 时让 `model.py` 走这份实现，复现 README 里 24M/49M 的结果；
+  1. `E1_CORE=reference` 时让 `model.py` 走这份实现，复现 README 里 24M/49M 的结果；
   2. `tests/test_core_gpt.py` 用它和你写的版本逐元素比对。
 
 建议：先自己写 `core_gpt.py`，测试全绿之后再回来对答案。

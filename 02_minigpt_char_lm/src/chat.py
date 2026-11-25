@@ -1,7 +1,7 @@
-"""Talk to a W03 checkpoint.
+"""Talk to a E2 checkpoint.
 
-    python src/chat.py --ckpt runs/w03_chat_sft/ckpt.pt
-    python src/chat.py --ckpt runs/w03_chat_sft/ckpt.pt --questions "Who are you?|Hello|What is a cat?"
+    python src/chat.py --ckpt runs/e2_chat_sft/ckpt.pt
+    python src/chat.py --ckpt runs/e2_chat_sft/ckpt.pt --questions "Who are you?|Hello|What is a cat?"
 
 Commands inside the REPL: /reset  /exit  /temp <v>  /ctx
 """
@@ -40,8 +40,8 @@ def load_model(ckpt_path, device):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--ckpt", default="runs/w03_chat/ckpt.pt")
-    p.add_argument("--tokenizer", default="data/w03/tokenizer.json")
+    p.add_argument("--ckpt", default="runs/e2_chat/ckpt.pt")
+    p.add_argument("--tokenizer", default="data/e2/tokenizer.json")
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     p.add_argument("--max-new-tokens", type=int, default=220)
     p.add_argument("--temperature", type=float, default=0.7)

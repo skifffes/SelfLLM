@@ -1,0 +1,17 @@
+{
+  "run": "/root/data/llm_w03/runs/e2_pretrain",
+  "tag": "e2_pretrain_90m",
+  "steps": 65105,
+  "planned_steps": 65105,
+  "stopped_by": "max_steps",
+  "final_val_loss": 1.046,
+  "best_val_loss": 1.0055,
+  "wall_min": 220.36,
+  "train_tokens": 1600020480,
+  "est_flops": 941120.47,
+  "peak_vram_mb": 7073,
+  "params_non_emb": 91347456,
+  "params_total": 98032128,
+  "grad_accum": 3,
+  "effective_batch_tokens": 24576
+}

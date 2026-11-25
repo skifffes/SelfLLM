@@ -1,0 +1,17 @@
+{
+  "run": "runs/e1_nopos_24m",
+  "tag": "nopos_24m",
+  "steps": 611,
+  "planned_steps": 611,
+  "stopped_by": "max_steps",
+  "final_val_loss": 1.6979,
+  "best_val_loss": 1.6979,
+  "wall_min": 3.07,
+  "train_tokens": 20021248,
+  "est_flops": 3037.62,
+  "peak_vram_mb": 6316,
+  "params_non_emb": 25253376,
+  "params_total": 25286656,
+  "grad_accum": 2,
+  "effective_batch_tokens": 32768
+}

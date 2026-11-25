@@ -1,0 +1,36 @@
+{
+  "tag": "e3_pretrain",
+  "model": {
+    "d_model": 1024,
+    "n_head": 16,
+    "n_layer": 16,
+    "block_size": 512,
+    "batch_size": 16,
+    "grad_accum": 3
+  },
+  "train": {
+    "time_budget_min": 1150.0,
+    "lr": 0.0006,
+    "eval_interval": 2000,
+    "sample_tokens": 60,
+    "max_steps": 162761,
+    "min_lr_ratio": 0.1,
+    "warmup": 100,
+    "weight_decay": 0.01,
+    "grad_clip": 1.0,
+    "eval_iters": 20,
+    "log_interval": 10,
+    "tokens_per_step": 24576,
+    "token_budget": 4000000000
+  },
+  "flags": {
+    "use_pos_emb": true,
+    "use_causal_mask": true,
+    "tie_weights": false,
+    "bf16": true,
+    "seed": 1337,
+    "device": "cuda"
+  },
+  "params_non_emb": 218318848,
+  "vocab_size": 16384
+}

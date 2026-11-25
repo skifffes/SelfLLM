@@ -73,7 +73,7 @@ def main():
     check("attn.short_seq == reference", torch.allclose(y_s3, y_r3, atol=1e-6))
 
     # ---------- 3. Pre-LN block ----------
-    from model import Block  # noqa: E402  (import 时才决定 W02_CORE 后端)
+    from model import Block  # noqa: E402  (import 时才决定 E1_CORE 后端)
 
     block = Block(d_model=d, n_head=nh, n_ctx=T, dropout=0.0)
     x = torch.randn(B, T, d)
@@ -95,7 +95,7 @@ def run():
     except NotImplementedError as e:
         print(f"\n[SKIP] {e}")
         print("       先把 src/core_gpt.py 的三个 TODO 填上，再回来跑这个测试。")
-        print("       只想跑通已记录的实验（不写代码）：W02_CORE=reference python src/train.py ...")
+        print("       只想跑通已记录的实验（不写代码）：E1_CORE=reference python src/train.py ...")
         return 0
 
     if FAILED:

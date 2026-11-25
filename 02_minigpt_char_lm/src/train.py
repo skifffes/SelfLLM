@@ -39,7 +39,7 @@ def parse_args():
     p.add_argument("--eval-iters", type=int, default=None)
     p.add_argument("--sample-tokens", type=int, default=None)
     p.add_argument("--preset", default="small",
-                   help="tiny | small | medium | w02_24m | w02_49m | w03_90m | w03_70m | w04_220m | w04_320m")
+                   help="tiny | small | medium | e1_24m | e1_49m | e2_90m | e2_70m | e3_220m | e3_320m")
     p.add_argument("--n-layer", type=int, default=None)
     p.add_argument("--n-head", type=int, default=None)
     p.add_argument("--d-model", type=int, default=None)
@@ -55,12 +55,12 @@ def parse_args():
                    help="tie lm_head with tok_emb (GPT-2 style)")
     p.add_argument("--compile", action="store_true")
     p.add_argument("--tag", default="", help="free-form label written into the run summary")
-    # ---- W03: BPE + memmap + chat ----
+    # ---- E2: BPE + memmap + chat ----
     p.add_argument("--tokenizer-kind", choices=["char", "bpe"], default="char")
-    p.add_argument("--data-bin", default=None, help="uint16 memmap of pretraining tokens (W03)")
+    p.add_argument("--data-bin", default=None, help="uint16 memmap of pretraining tokens (E2)")
     p.add_argument("--val-bin", default=None)
     p.add_argument("--data-sources", default=None,
-                   help="W04 mixed corpus: 'a.bin:0.35,b.bin:0.65' (weights normalised)")
+                   help="E3 mixed corpus: 'a.bin:0.35,b.bin:0.65' (weights normalised)")
     p.add_argument("--val-sources", default=None, help="same format, for validation")
     p.add_argument("--mask-bin", default=None, help="uint8 loss mask (SFT)")
     p.add_argument("--val-mask-bin", default=None)
@@ -69,7 +69,7 @@ def parse_args():
                    help="'|' separated questions for the chat sample at the end")
     p.add_argument("--sample-top-k", type=int, default=50)
     p.add_argument("--sample-temperature", type=float, default=0.8)
-    # ---- W04: 长跑必备的断点续训 ----
+    # ---- E3: 长跑必备的断点续训 ----
     p.add_argument("--resume", action="store_true",
                    help="resume from <out-dir>/last.pt (model + optimizer + step + rng)")
     p.add_argument("--ckpt-interval", type=int, default=None,
@@ -82,15 +82,15 @@ PRESETS = {
     "tiny": dict(d_model=128, n_head=4, n_layer=2, block_size=128, batch_size=32),
     "small": dict(d_model=256, n_head=8, n_layer=4, block_size=256, batch_size=32),
     "medium": dict(d_model=384, n_head=6, n_layer=6, block_size=256, batch_size=24),
-    # RTX 4090 档位：目标 20M–50M 参数、context 512（见 RTX4090_EXPERIMENT_UPGRADE.md §3 W02）
-    "w02_24m": dict(d_model=512, n_head=8, n_layer=8, block_size=512, batch_size=32, grad_accum=2),
-    "w02_49m": dict(d_model=640, n_head=8, n_layer=10, block_size=512, batch_size=24, grad_accum=2),
-    # W03 档位：byte-level BPE 8192 + TinyStories，目标「能问答」的小模型
-    "w03_70m": dict(d_model=640, n_head=10, n_layer=12, block_size=512, batch_size=24, grad_accum=2),
-    "w03_90m": dict(d_model=768, n_head=12, n_layer=12, block_size=512, batch_size=16, grad_accum=3),
-    # W04 档位：TinyStories + FineWeb-Edu 混训，16k BPE
-    "w04_220m": dict(d_model=1024, n_head=16, n_layer=16, block_size=512, batch_size=16, grad_accum=3),
-    "w04_320m": dict(d_model=1024, n_head=16, n_layer=24, block_size=512, batch_size=12, grad_accum=4),
+    # RTX 4090 档位：目标 20M–50M 参数、context 512（见 RTX4090_EXPERIMENT_UPGRADE.md §3 E1）
+    "e1_24m": dict(d_model=512, n_head=8, n_layer=8, block_size=512, batch_size=32, grad_accum=2),
+    "e1_49m": dict(d_model=640, n_head=8, n_layer=10, block_size=512, batch_size=24, grad_accum=2),
+    # E2 档位：byte-level BPE 8192 + TinyStories，目标「能问答」的小模型
+    "e2_70m": dict(d_model=640, n_head=10, n_layer=12, block_size=512, batch_size=24, grad_accum=2),
+    "e2_90m": dict(d_model=768, n_head=12, n_layer=12, block_size=512, batch_size=16, grad_accum=3),
+    # E3 档位：TinyStories + FineWeb-Edu 混训，16k BPE
+    "e3_220m": dict(d_model=1024, n_head=16, n_layer=16, block_size=512, batch_size=16, grad_accum=3),
+    "e3_320m": dict(d_model=1024, n_head=16, n_layer=24, block_size=512, batch_size=12, grad_accum=4),
 }
 
 
@@ -147,7 +147,7 @@ def load_cfg(args):
     model_cfg.setdefault("grad_accum", 1)
     train_cfg.setdefault("time_budget_min", 0)
 
-    # 双重停止条件（RTX4090 文档 §3 W02）：token 预算 + 墙钟预算，先到先停。
+    # 双重停止条件（RTX4090 文档 §3 E1）：token 预算 + 墙钟预算，先到先停。
     tokens_per_step = model_cfg["batch_size"] * model_cfg["block_size"] * model_cfg["grad_accum"]
     train_cfg["tokens_per_step"] = tokens_per_step
     if args.max_tokens:
@@ -222,7 +222,7 @@ def main():
             while True:
                 yield ds.sample_batch(model_cfg["batch_size"], device)
     elif args.data_bin:
-        # W03: memmap windows, vectorised batch sampling (2- or 3-tuple with loss mask)
+        # E2: memmap windows, vectorised batch sampling (2- or 3-tuple with loss mask)
         train_ds = BinDataset(args.data_bin, model_cfg["block_size"], mask_path=args.mask_bin,
                               seed=args.seed)
         val_bin = args.val_bin or args.data_bin
@@ -279,7 +279,7 @@ def main():
         betas=(0.9, 0.95),
     )
 
-    # ---- 断点续训（W04 长跑用）：last.pt 里连 optimizer 和 RNG 一起存 ----
+    # ---- 断点续训（E3 长跑用）：last.pt 里连 optimizer 和 RNG 一起存 ----
     ckpt_interval = args.ckpt_interval or train_cfg["eval_interval"]
     last_path = os.path.join(args.out_dir, "last.pt")
     start_step, tokens_seen, history = 0, 0, []

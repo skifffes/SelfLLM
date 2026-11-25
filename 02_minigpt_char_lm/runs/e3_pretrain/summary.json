@@ -1,0 +1,17 @@
+{
+  "run": "/root/data/llm_w04/runs/e3_pretrain",
+  "tag": "e3_pretrain",
+  "steps": 156132,
+  "planned_steps": 162761,
+  "stopped_by": "time_budget",
+  "final_val_loss": "",
+  "best_val_loss": 2.4129,
+  "wall_min": 1150.09,
+  "train_tokens": 3837100032,
+  "est_flops": 5424593.16,
+  "peak_vram_mb": 13603,
+  "params_non_emb": 218318848,
+  "params_total": 235620352,
+  "grad_accum": 3,
+  "effective_batch_tokens": 24576
+}

@@ -62,7 +62,7 @@ Radford et al., 2019 · OpenAI tech report
   要靠 40GB 级数据撑，1.0M 字符在第 20 个 epoch 就开始 memorize。
 - **"ctx 一样"不等于同一个实验**：ctx=512 字符 ≈ 512 个 token，但英文一个词 ≈ 5 字符，
   有效上下文 ≈ 100 词；GPT-2 的 1024 BPE token ≈ 700 词。数字相同，信息量差 7 倍。
-- **采样是比 val loss 更灵敏的指标**：`runs/w02_49m/sample.txt` 能稳定产出
+- **采样是比 val loss 更灵敏的指标**：`runs/e1_49m/sample.txt` 能稳定产出
   `HENRY BOLINGBROKE:` 这类角色行，24M 更容易塌成同一句反复 —— 这个差别在 5% 的 val 差距里
   看不出来，只有看样本才看得出。
 

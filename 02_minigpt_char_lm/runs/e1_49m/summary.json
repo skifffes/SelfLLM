@@ -1,0 +1,17 @@
+{
+  "run": "runs/e1_49m",
+  "tag": "main_49m",
+  "steps": 814,
+  "planned_steps": 814,
+  "stopped_by": "max_steps",
+  "final_val_loss": 1.4949,
+  "best_val_loss": 1.4908,
+  "wall_min": 3.64,
+  "train_tokens": 20004864,
+  "est_flops": 5959.13,
+  "peak_vram_mb": 6791,
+  "params_non_emb": 49278080,
+  "params_total": 49647360,
+  "grad_accum": 2,
+  "effective_batch_tokens": 24576
+}

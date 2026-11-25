@@ -1,4 +1,4 @@
-# W02 · MiniGPT 字符级语言模型
+# E1 · MiniGPT 字符级语言模型
 
 手写一个 decoder-only GPT（字符级），把 Embedding → Attention → MLP → LayerNorm → 残差的每一步张量形状都写清楚，并用三组消融（因果掩码 / 位置编码 / 权重绑定）验证这些设计是否真的在起作用。
 
@@ -6,35 +6,35 @@
 - 硬件：单卡 RTX 4090 24GB（本地 8GB 也能跑 `--preset tiny`）
 - 代码：纯 PyTorch，无 transformers 依赖
 
-> **W03 分支**：同一套代码已扩展到 98.03M 参数 + byte-level BPE 8192 + TinyStories（536M 训练 token），并加了 chat 模板 SFT（含身份问答）。走 `--data-bin` 新分支，W02 的字符级路径不变。设计与实测见 `reports/W03_chat_90m.md`，入口 `scripts/run_w03_chat.sh`。
+> **E2 分支**：同一套代码已扩展到 98.03M 参数 + byte-level BPE 8192 + TinyStories（536M 训练 token），并加了 chat 模板 SFT（含身份问答）。走 `--data-bin` 新分支，E1 的字符级路径不变。设计与实测见 `reports/E2_chat_90m.md`，入口 `scripts/run_e2_chat.sh`。
 
 ## 验收清单
 
 | 项 | 产出 | 状态 |
 |---|---|---|
-| 模型可训练 | `runs/w02_main/metrics.csv` 中 val loss 单调下降 | ✅ 4.05 → 1.58（24M 档，20M tokens） |
+| 模型可训练 | `runs/e1_main/metrics.csv` 中 val loss 单调下降 | ✅ 4.05 → 1.58（24M 档，20M tokens） |
 | 张量形状说明 | `docs/tensor_shapes.md`（由 `src/shapes.py` 生成，含 causal 校验） | ✅ 上三角 attn 全 0 |
 | 因果掩码单测 | `tests/test_mask.py`（4 项，含「探针能否发现泄漏」的反向验证） | ✅ 全部 PASS |
 | 核心算子自测 | `tests/test_core_gpt.py`（student 实现 vs 参考实现逐元素对拍） | ✅ 参考实现 17 项全过（`core_gpt.py` 留给你写） |
-| 因果掩码消融 | `runs/w02_nomask` vs `runs/w02_main` | ✅ 1.576 → 0.0054，泄漏被量化 |
-| 位置编码消融 | `runs/no_pos` / `w02_nopos_24m` / `w02_nopos_49m` vs 各自对照 | ✅ 三档 +0.1078 / +0.1219 / +0.0437（中档最差，见第 3、8 条） |
-| 权重绑定消融 | `runs/base_tied` / `w02_tie_24m` / `w02_tie_49m` vs 各自对照 | ✅ 三档 +0.0287 / +0.0014 / +0.0014（一律负收益，见第 4 条） |
+| 因果掩码消融 | `runs/e1_nomask` vs `runs/e1_main` | ✅ 1.576 → 0.0054，泄漏被量化 |
+| 位置编码消融 | `runs/no_pos` / `e1_nopos_24m` / `e1_nopos_49m` vs 各自对照 | ✅ 三档 +0.1078 / +0.1219 / +0.0437（中档最差，见第 3、8 条） |
+| 权重绑定消融 | `runs/base_tied` / `e1_tie_24m` / `e1_tie_49m` vs 各自对照 | ✅ 三档 +0.0287 / +0.0014 / +0.0014（一律负收益，见第 4 条） |
 | 生成样例 | `runs/*/sample.txt` | ✅ 7 组 |
 | 精读笔记 | `notes/paper_attention.md`、`notes/paper_gpt2.md`（四问 + 推导 + 差异表，回答栏留给你） | ✅ 模板 |
 | 失败分析 | `notes/failure_analysis.md`（8 条线索：现象→定位→根因；结论同步到文末「观察与失败分析」） | ✅ 8 条线索，前 7 条有实测数字，第 8 条留给你的实现 |
 
-**主实验（对齐 `RTX4090_EXPERIMENT_UPGRADE.md` W02：20M–50M 参数、ctx 512、bf16）**
-`--preset w02_24m`：8 层 / d_model 512 / 8 头 / ctx 512 → 25,253,376 非 emb 参数；batch 32 × grad_accum 2 × 512 = 32768 tok/step；lr 3e-4 + 100 步 warmup + 余弦、clip 1.0。
+**主实验（对齐 `RTX4090_EXPERIMENT_UPGRADE.md` E1：20M–50M 参数、ctx 512、bf16）**
+`--preset e1_24m`：8 层 / d_model 512 / 8 头 / ctx 512 → 25,253,376 非 emb 参数；batch 32 × grad_accum 2 × 512 = 32768 tok/step；lr 3e-4 + 100 步 warmup + 余弦、clip 1.0。
 
 | run | tag | 非 emb 参数 | final / best val loss | tokens | 墙钟 | 峰值显存 | 吞吐 |
 |---|---|---|---|---|---|---|---|
-| `runs/w02_main` | main_24m | 25,253,376 | **1.5760** / 1.5760 | 20.0M | 3.07 min | 6.3 GB | 11.2 万 tok/s |
-| `runs/w02_49m` | main_49m | 49,278,080 | **1.4949** / 1.4908 | 20.0M | 3.64 min | 6.8 GB | 9.5 万 tok/s |
-| `runs/w02_nomask` | no_mask_24m | 25,253,376 | 0.0054 | 20.0M | 2.70 min | 6.3 GB | 12.4 万 tok/s |
+| `runs/e1_main` | main_24m | 25,253,376 | **1.5760** / 1.5760 | 20.0M | 3.07 min | 6.3 GB | 11.2 万 tok/s |
+| `runs/e1_49m` | main_49m | 49,278,080 | **1.4949** / 1.4908 | 20.0M | 3.64 min | 6.8 GB | 9.5 万 tok/s |
+| `runs/e1_nomask` | no_mask_24m | 25,253,376 | 0.0054 | 20.0M | 2.70 min | 6.3 GB | 12.4 万 tok/s |
 
-**同预算 scale 对照（都是 20M tokens，`w02_49m` 为 10 层 / d_model 640 / batch 24 × grad_accum 2）**：非 emb 参数翻 1.95 倍，val 只从 1.5760 降到 1.4949（−0.081，相对 −5.1%），吞吐还掉了 15%。不过样本质量的主观差距大于 5%：`runs/w02_49m/sample.txt` 已经能稳定产出 `HENRY BOLINGBROKE:` 这种角色行、五步抑扬格的分行也更像原文，24M 则更容易塌成同一句反复。再把这个 49M 模型喂到 40M tokens（2 倍预算）时，train 降到 0.20 而 val 从 1.49 一路回升到 2.91（best 出现在 step≈650）——**参数量已经不是瓶颈，1.0M 字符的语料才是**，这条比「再加大模型」重要得多（该越界 run 的产物在复跑时被覆盖，只保留日志数字，见第 7 条）。
+**同预算 scale 对照（都是 20M tokens，`e1_49m` 为 10 层 / d_model 640 / batch 24 × grad_accum 2）**：非 emb 参数翻 1.95 倍，val 只从 1.5760 降到 1.4949（−0.081，相对 −5.1%），吞吐还掉了 15%。不过样本质量的主观差距大于 5%：`runs/e1_49m/sample.txt` 已经能稳定产出 `HENRY BOLINGBROKE:` 这种角色行、五步抑扬格的分行也更像原文，24M 则更容易塌成同一句反复。再把这个 49M 模型喂到 40M tokens（2 倍预算）时，train 降到 0.20 而 val 从 1.49 一路回升到 2.91（best 出现在 step≈650）——**参数量已经不是瓶颈，1.0M 字符的语料才是**，这条比「再加大模型」重要得多（该越界 run 的产物在复跑时被覆盖，只保留日志数字，见第 7 条）。
 
-> 注意：`w02_main` / `w02_nomask` 实际各吃了 **20M tokens**（预算是 10M），原因是当时 `max_steps = tokens / (batch×block)` 漏乘了 `grad_accum`，已修复；`w02_49m` 是在修复后跑的（814 步 × 24576 = 20.0M）。数字不美化，照实记录。
+> 注意：`e1_main` / `e1_nomask` 实际各吃了 **20M tokens**（预算是 10M），原因是当时 `max_steps = tokens / (batch×block)` 漏乘了 `grad_accum`，已修复；`e1_49m` 是在修复后跑的（814 步 × 24576 = 20.0M）。数字不美化，照实记录。
 
 **小档对照（`--preset small`，4 层 / d=256，600 步，用于消融，跑起来 20 秒一组）**
 
@@ -50,14 +50,14 @@
 
 小档吞吐 29.4 万 tok/s（8192 tok/step × 600 步 / 17.5 s）→ 说明 3M 模型对 4090 严重欠载；换到 24M 档后吞吐降到 11 万 tok/s、显存 6.3GB，仍只用了 24GB 的 26%，下一步该往上加 batch / ctx 或直接上 49M 档。
 
-**tie / no_pos 大档消融（20M tokens，种子 1337，只改一个 flag；曲线见 `runs/w02_ablation_24m.png`、`runs/w02_ablation_49m.png`）**
+**tie / no_pos 大档消融（20M tokens，种子 1337，只改一个 flag；曲线见 `runs/e1_ablation_24m.png`、`runs/e1_ablation_49m.png`）**
 
 | 档位 | 消融 | 对照 val | 消融 val | Δ | 参数差 |
 |---|---|---|---|---|---|
-| 24M（25.5M 总参 / 611 步） | `--tie`（`runs/w02_tie_24m`） | 1.5760 | 1.5774 | +0.0014（+0.09%） | −33,280 = 65×512 |
-| 24M | `--no-pos-emb`（`runs/w02_nopos_24m`） | 1.5760 | 1.6979 | **+0.1219**（+7.7%） | −262,144 = 512×512 |
-| 49M（49.6M 总参 / 814 步） | `--tie`（`runs/w02_tie_49m`） | 1.4949 | 1.4963 | +0.0014（+0.09%） | −41,600 = 65×640 |
-| 49M | `--no-pos-emb`（`runs/w02_nopos_49m`） | 1.4949 | 1.5386 | **+0.0437**（+2.9%） | −327,680 = 512×640 |
+| 24M（25.5M 总参 / 611 步） | `--tie`（`runs/e1_tie_24m`） | 1.5760 | 1.5774 | +0.0014（+0.09%） | −33,280 = 65×512 |
+| 24M | `--no-pos-emb`（`runs/e1_nopos_24m`） | 1.5760 | 1.6979 | **+0.1219**（+7.7%） | −262,144 = 512×512 |
+| 49M（49.6M 总参 / 814 步） | `--tie`（`runs/e1_tie_49m`） | 1.4949 | 1.4963 | +0.0014（+0.09%） | −41,600 = 65×640 |
+| 49M | `--no-pos-emb`（`runs/e1_nopos_49m`） | 1.4949 | 1.5386 | **+0.0437**（+2.9%） | −327,680 = 512×640 |
 
 两条结论：**tie 三档全是负收益，但小档（+0.0287 / +1.3%）比大档（+0.0014，已在 eval 噪声内）严重一个量级**；**no_pos 不是单调衰减，24M 档最不可替代（+0.1219），49M 档反而回落到 +0.0437**。机制与边界见文末第 3、4 条，跨档外推的教训见第 8 条。
 
@@ -83,7 +83,7 @@ python src/train.py --preset tiny --max-steps 60 --out-dir runs/my_smoke --tag m
 `tests/test_core_gpt.py` 会把你的实现和 `src/core_gpt_reference.py` 对拍，所以「形状对、数值错」也能被抓出来（比如忘了除 `sqrt(head_dim)`、softmax 维度写成 `-2`、Pre-LN 写成 Post-LN）。
 
 - 答案在 `src/core_gpt_reference.py`，建议写完再看，或者直接删掉。
-- 想跳过练习、只复现本 README 的数字：`W02_CORE=reference bash scripts/run_w02_main.sh`（Windows：`$env:W02_CORE="reference"`）。默认 `W02_CORE=student`，即走你写的版本。
+- 想跳过练习、只复现本 README 的数字：`E1_CORE=reference bash scripts/run_e1_main.sh`（Windows：`$env:E1_CORE="reference"`）。默认 `E1_CORE=student`，即走你写的版本。
 - 配套的笔记与第一周同构：`notes/paper_attention.md`、`notes/paper_gpt2.md` 是精读四问 + 推导 + 差异表（回答栏留空，写完再和 `core_gpt_reference.py` 对照）；`notes/failure_analysis.md` 是 8 条线索，前 7 条的数字都能在 `runs/` 里复现，第 8 条留给你的实现。
 
 建议节奏（对齐第一周的 4 段式）：
@@ -101,31 +101,31 @@ python src/train.py --preset tiny --max-steps 60 --out-dir runs/my_smoke --tag m
 ```
 02_minigpt_char_lm/
 ├── configs/base.yaml        # 小档模型与训练超参
-├── configs/w02_4090.yaml    # 4090 主实验配置（24M/49M 档、token+墙钟双预算）
+├── configs/e1_4090.yaml    # 4090 主实验配置（24M/49M 档、token+墙钟双预算）
 ├── data/                    # 语料与词表（不入库）
 ├── docs/tensor_shapes.md    # 每层张量形状表
 ├── notes/
 │   ├── paper_attention.md   # 精读四问：Vaswani 2017（缩放 / 多头 / 加性掩码）
 │   ├── paper_gpt2.md        # 精读四问：Radford 2019（Pre-LN / 初始化 / 绑定 / 词表）
 │   └── failure_analysis.md  # 8 条线索（含 7 条实测数字 + 你的实现踩坑），分析留给你填
-├── reports/W02_summary.md   # 一页结论（4090 文档 §4.5 要求的交付物）
+├── reports/E1_tiny_baselines.md   # 一页结论（4090 文档 §4.5 要求的交付物）
 ├── runs/<name>/             # config.json / metrics.csv / ckpt.pt / sample.txt / summary.json
 ├── runs/ablation.png        # 小档三消融曲线
-├── runs/w02_curve.png       # 24M 档 mask on/off 曲线
-├── runs/w02_scaling.png     # 24M vs 49M 同预算（20M tokens）对照曲线
-├── runs/w02_ablation_24m.png # 24M 档 tie / no_pos 消融曲线
-├── runs/w02_ablation_49m.png # 49M 档 tie / no_pos 消融曲线
+├── runs/e1_curve.png       # 24M 档 mask on/off 曲线
+├── runs/e1_scaling.png     # 24M vs 49M 同预算（20M tokens）对照曲线
+├── runs/e1_ablation_24m.png # 24M 档 tie / no_pos 消融曲线
+├── runs/e1_ablation_49m.png # 49M 档 tie / no_pos 消融曲线
 ├── scripts/
 │   ├── prepare_data.sh
 │   ├── smoke.sh             # 30 步冒烟，验证环境
 │   ├── run_ablation.sh      # base / no_pos / no_mask 三连跑 + 出图（小档）
-│   └── run_w02_main.sh      # 4090 主实验：单测 → 冒烟 → 24M 主跑 → mask 消融 → 曲线
+│   └── run_e1_main.sh      # 4090 主实验：单测 → 冒烟 → 24M 主跑 → mask 消融 → 曲线
 ├── tests/
 │   ├── test_mask.py         # 因果掩码正确性单测（4 项，可在无 pytest 环境直接跑）
 │   └── test_core_gpt.py     # 核心算子自测：你的实现 vs 参考实现（未实现则 SKIP）
 └── src/
     ├── core_gpt.py          # ★ 练习：causal mask / attention / Pre-LN block 留给你写
-    ├── core_gpt_reference.py# 参考答案 + W02_CORE=reference 的实现
+    ├── core_gpt_reference.py# 参考答案 + E1_CORE=reference 的实现
     ├── model.py             # 只做组装：MultiHeadSelfAttention / Block / MiniGPT
     ├── data.py              # CharTokenizer + NextTokenDataset
     ├── prepare_data.py      # 语料下载（GitHub raw 优先，hf-mirror 兜底）或离线合成
@@ -189,14 +189,14 @@ bash scripts/run_ablation.sh
 python src/train.py --out-dir runs/base_tied --tag tie_weights --tie
 
 # 7. 4090 主实验：单测 → 冒烟 → 24M 主跑（10M tokens 预算）→ mask 消融 → 曲线
-bash scripts/run_w02_main.sh
+bash scripts/run_e1_main.sh
 # 等价的手工命令（token 预算与墙钟预算先到先停）：
-python src/train.py --preset w02_24m --config configs/w02_4090.yaml \
-  --out-dir runs/w02_main --tag main_24m --max-tokens 10000000 --time-budget-min 45
+python src/train.py --preset e1_24m --config configs/e1_4090.yaml \
+  --out-dir runs/e1_main --tag main_24m --max-tokens 10000000 --time-budget-min 45
 
 # 8. 49M 档（同预算 scale 对照，20M tokens / 814 步）
-python src/train.py --preset w02_49m --config configs/w02_4090.yaml \
-  --out-dir runs/w02_49m --tag main_49m --max-tokens 20000000 --time-budget-min 20 \
+python src/train.py --preset e1_49m --config configs/e1_4090.yaml \
+  --out-dir runs/e1_49m --tag main_49m --max-tokens 20000000 --time-budget-min 20 \
   --eval-interval 50
 ```
 
@@ -257,7 +257,7 @@ Youch that Herid ove the the me
 第一版 `max_steps = max_tokens / (batch × block)` 漏乘了 `grad_accum`，标称 10M 实际跑了 20M（`train_tokens = 20,021,248`，正好 2×）。因此上表两个 24M run 的 tokens 列写的是真实值 20.0M；修复后 `max_steps` 会按 32768 tok/step 折算成 306 步。而且这个 bug 在第一次跑 49M 时又复现了一次——远端 `src/train.py` 还是旧版（修复只落在本地），于是「20M 预算」跑了 1628 步 / 40.0M tokens。**教训：改完脚本要么核对 md5、要么把 `planned_steps` 和 `train_tokens` 一起打进 summary 并当场对账**，否则远端静默用旧代码，实验结论全歪。
 
 **7. 49M 在同预算下只赢 5%，2 倍预算直接过拟合。**
-`w02_49m`：20.0M tokens → val 1.4949（24M 是 1.5760）。同一份 1.0M 字符语料喂到 40.0M tokens 时，train 掉到 0.20 但 val 从 1.49 反弹到 2.91，best 停在 step≈650。1.0M 字符 × 20~40 个 epoch，模型已经把语料背下来了。**这就是「参数不是瓶颈、数据是瓶颈」的直接证据**：在这个 corpus 上继续加参数或加步数都是负收益，下一步应该换 10M+ 字符的语料到 TinyStories 子集，而不是上 w02_49m 以上的档位。
+`e1_49m`：20.0M tokens → val 1.4949（24M 是 1.5760）。同一份 1.0M 字符语料喂到 40.0M tokens 时，train 掉到 0.20 但 val 从 1.49 反弹到 2.91，best 停在 step≈650。1.0M 字符 × 20~40 个 epoch，模型已经把语料背下来了。**这就是「参数不是瓶颈、数据是瓶颈」的直接证据**：在这个 corpus 上继续加参数或加步数都是负收益，下一步应该换 10M+ 字符的语料到 TinyStories 子集，而不是上 e1_49m 以上的档位。
 
 **8. 单点消融会骗人：同一个 flag 在不同规模/预算下能给出方向相反的结论。**
 把三组消融都补到 24M / 49M 之后，出现了三个「只测一档就会写反」的例子：
