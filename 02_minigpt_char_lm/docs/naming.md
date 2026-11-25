@@ -34,3 +34,6 @@
 3. **`runs/*/summary.json` 的 `run` 字段**：记录的是当时实际写出的绝对路径，属于实验档案，
    不随目录改名而篡改。
 4. **`requirements.lock`** 里生成环境快照时的 `envs/w02` 路径，同上。
+5. **远程代码副本**（`/root/data/llm_w03/code/02_minigpt_char_lm`、`/root/data/llm_w04/code/02_minigpt_char_lm`）
+   是目录拷贝而非 git 工作区，内部仍是旧文件名。E2 / E3 已经跑完，不再改动这份副本；
+   E4 会把新代码放到 `/root/data/llm_e4/code`。若要复现 E2/E3，请以 git 里改名后的版本为准。
