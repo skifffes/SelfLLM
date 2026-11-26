@@ -158,6 +158,28 @@ def clean(doc):
     return doc.replace("\r\n", "\n").strip()
 
 
+def iter_shuffled_documents(path, buf_size=20000, seed=0):
+    """Streaming shuffle so that "take the first N docs" is a random sample.
+
+    The Instruct file is not randomly ordered: record shapes come in blocks, so
+    a prefix contains 27% story-only docs while the whole file has 6.9%.  That
+    made the SFT mix depend on how many docs we happened to read.  Classic
+    reservoir-style shuffle, one pass, O(buf_size) memory.
+    """
+    rng = np.random.default_rng(seed)
+    buf = []
+    for doc in iter_documents(path):
+        if len(buf) < buf_size:
+            buf.append(doc)
+            continue
+        j = int(rng.integers(buf_size))
+        buf[j], doc = doc, buf[j]
+        yield doc
+    rng.shuffle(buf)
+    for doc in buf:
+        yield doc
+
+
 def train_tokenizer(path, out_path, vocab_size, sample_mb=400):
     from tokenizers import Tokenizer, decoders, models, pre_tokenizers, trainers
 
@@ -225,36 +247,73 @@ def encode_corpus(tok, path, out_bin, max_tokens=None, dtype=np.uint16):
     return total
 
 
+HEADER_FIELDS = ("Features:", "Words:", "Summary:", "Random sentence:")
+
+
 def parse_instruct(doc):
-    """TinyStories-Instruct doc -> (features, words, summary, story)."""
+    """TinyStories-Instruct doc -> (features, words, summary, sentence, story).
+
+    The header lines are *not* in a fixed order in the source file: on a full
+    scan of the 2.48M training docs only 21% start with ``Features:``, the rest
+    start with ``Summary:`` (34%), ``Words:`` (28%), ``Random sentence:`` (12%)
+    or straight with ``Story:`` (5%).  Matching only ``Features:`` first (the
+    original implementation) silently threw away 78% of the corpus.
+
+    Every header line is therefore matched by prefix, independent of order, and
+    unknown lines are ignored.  ``Random sentence:`` is kept because ~51k docs
+    have nothing else to build a prompt from.
+    """
     text = clean(doc)
-    if not text.startswith("Features:"):
+    if "Story:" not in text:
         return None
-    try:
-        head, story = text.split("Story:", 1)
-    except ValueError:
-        return None
-    features, words, summary = "", "", ""
+    head, story = text.split("Story:", 1)
+    fields = {}
     for line in head.splitlines():
-        if line.startswith("Features:"):
-            features = line[len("Features:"):].strip()
-        elif line.startswith("Words:"):
-            words = line[len("Words:"):].strip()
-        elif line.startswith("Summary:"):
-            summary = line[len("Summary:"):].strip()
+        line = line.strip()
+        for prefix in HEADER_FIELDS:
+            if line.startswith(prefix):
+                fields.setdefault(prefix[:-1].lower(), line[len(prefix):].strip())
+                break
     story = story.strip()
     if not story:
         return None
-    return features, words, summary, story
+    return (fields.get("features", ""), fields.get("words", ""),
+            fields.get("summary", ""), fields.get("random sentence", ""), story)
 
 
-STORY_TEMPLATES = [
-    "Write a story with these words: {words}.",
-    "Tell me a short story about {words}.",
-    "Can you write a story that uses the words {words}?",
-    "Write a story. Features: {features}. Words: {words}.",
-    "Write a story about this: {summary}",
-]
+def story_prompt(features, words, summary, sentence, idx):
+    """Build a prompt the record can actually fill.
+
+    The previous version formatted a fixed template list with whatever the
+    record happened to contain, so a record without ``Words:`` produced
+    "Write a story with these words: ." -- 29% of the SFT prompts were that
+    literal empty-word sentence.  Here the candidate list only contains
+    templates whose slots are non-empty, falling back to a generic request for
+    the story-only docs.
+    """
+    features = features.lower()
+    opts = []
+    if words:
+        opts += [
+            f"Write a story with these words: {words}.",
+            f"Tell me a short story about {words}.",
+            f"Can you write a story that uses the words {words}?",
+        ]
+    if summary:
+        opts += [
+            f"Write a story about this: {summary}",
+            f"Here is a summary. Turn it into a story: {summary}",
+        ]
+    if features:
+        opts.append(f"Write a story with these features: {features}.")
+        if words:
+            opts.append(f"Write a story. Features: {features}. Words: {words}.")
+    if sentence:
+        opts.append(f"Write a story that contains this sentence: {sentence}")
+    if not opts:
+        opts = ["Tell me a story.", "Tell me a short story.",
+                "Write a short story for me."]
+    return opts[idx % len(opts)]
 
 
 def build_sft(tok, instruct_path, out_prefix, block_size, n_stories, identity_repeat,
@@ -265,28 +324,32 @@ def build_sft(tok, instruct_path, out_prefix, block_size, n_stories, identity_re
     val_examples = []
 
     parsed = 0
-    for doc in iter_documents(instruct_path):
+    used = 0
+    empty_words = 0
+    generic = 0
+    for doc in iter_shuffled_documents(instruct_path, seed=seed):
         rec = parse_instruct(doc)
         if rec is None:
             continue
         parsed += 1
-        features, words, summary, story = rec
-        if parsed % 7 == 0:
-            tmpl = STORY_TEMPLATES[parsed % len(STORY_TEMPLATES)]
-        else:
-            tmpl = STORY_TEMPLATES[parsed % 3]
-        try:
-            question = tmpl.format(words=words, features=features.lower(), summary=summary)
-        except Exception:
-            question = f"Tell me a short story about {words}."
+        features, words, summary, sentence, story = rec
+        if not words:
+            empty_words += 1
+        question = story_prompt(features, words, summary, sentence,
+                                int(rng.integers(1 << 30)))
+        if question.startswith("Tell me a story") or question.startswith("Write a short story"):
+            generic += 1
         ids, mask = chat_example(tok, question, story[:4000])
-        if parsed <= val_stories:
+        used += 1
+        if used <= val_stories:
             val_examples.append((ids, mask))
         else:
             examples.append((ids, mask))
             if len(examples) >= n_stories:
                 break
 
+    log(f"[sft] {parsed} docs used ({empty_words} without Words:, "
+        f"{generic} generic 'tell me a story' prompts)")
     story_tokens = sum(len(i) for i, _ in examples)
     log(f"[sft] {len(examples)} story examples, {story_tokens/1e6:.2f}M tokens")
 
