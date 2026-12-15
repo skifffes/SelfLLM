@@ -8,6 +8,16 @@ A 任务学习后准确率 99.61%。学习 B 后，无回放时 A 为 49.02%、B
 
 线性分类器在两个相互干扰的合成任务上训练。每个任务各用 512 训练和 512 测试样本。两组 B 阶段都更新 200 次，每批总量固定，回放只用已见 A 训练样本。未做 Qwen 参数更新。
 
+## 单卡 LoRA 对照
+
+[continual_qwen.py](../continual_qwen.py) 在 Qwen3-0.6B 上训练 q_proj、v_proj 的同一组 LoRA 参数。任务 A 按四位编号的奇偶分类，B 使用相反标签并给出不同任务标记。输入编号互斥，每个任务训练与评测各 512 条。只在两个标签的 logits 间打分。B 阶段从同一个 A 快照开始，分别运行纯 B、每批混入 8/32 个 A 样本。每个阶段 200 次更新，分开记录 A 遗忘与 B 准确率。该任务衡量条件分类干扰，不能外推到通用知识编辑。
+
+```bash
+python continual_qwen.py --weights /path/to/Qwen3-0.6B --smoke
+```
+
+去掉 `--smoke` 后执行完整对照。
+
 ## 动手练习
 
 编辑 [src/core.py](src/core.py)。给定已见序列 history、上限 k 和 random.Random 实例 rng，返回无放回抽样列表，最多 k 个且不修改输入。负 k 抛 ValueError。

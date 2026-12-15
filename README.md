@@ -18,7 +18,7 @@
 | W04 | [`04_mini_train_profiler`](./04_mini_train_profiler) | Mini Train Profiler | TRAIN · P0 | 实验脚本 + 结果 CSV + 两张图 + 内存预算表 | H100 三种子共 15 组 |
 | W05 | [`05_tiny_adapter_lora`](./05_tiny_adapter_lora) | Tiny Adapter（1.7B LoRA + 数据消融） | POSTTRAIN · P0 | 训练配置/Adapter + held-out 测试表 + 失败分析 | 数据就绪，LoRA 待跑 |
 | W06 | [`06_reasoning_arena`](./06_reasoning_arena) | Reasoning Arena | REASON · P0 | 评测 JSONL + Accuracy/Token/Latency 图 + 错误归因 | 题集就绪，推理待跑 |
-| W07 | [`07_verifier_arena`](./07_verifier_arena) | Verifier Arena | REASON · P0 | Verifier 单测 + pass@N 曲线 + 投机案例 | 验证器通过，模型采样待跑 |
+| W07 | [`07_verifier_arena`](./07_verifier_arena) | Verifier Arena | REASON · P0 | Verifier 单测 + pass@N 曲线 + 投机案例 | H100 采样 200 条，已复核格式 |
 | W08 | [`08_context_serving_bench`](./08_context_serving_bench) | Context & Serving Bench | SERVE · P1 | 可复现 Benchmark + Latency/VRAM + 位置准确率图 | 注意力核已测，整机服务待跑 |
 | W09 | [`09_paper_rag`](./09_paper_rag) | Paper RAG | RETRIEVE · P1 | 索引 + Retrieval/Answer 评测 + 引用样例 | 文本检索已测，模型评测待跑 |
 | W10 | [`10_memory_vault`](./10_memory_vault) | Memory Vault | MEMORY · P1 | SQLite + memory CRUD + 20 题测试报告 | 20 例离线通过 |
@@ -54,7 +54,7 @@
 
 ## 从这里开始
 
-第二、三周共用一份 [MiniGPT](02_minigpt_char_lm/src/model.py)。W02 保留原训练、SFT、消融与已有曲线。W03 只补固定 token 预算下的规模和语料配比，W04 复用同一模型测性能。旧的 E1/E2/E3 是实验编号，[与周次的关系见说明](02_minigpt_char_lm/docs/naming.md)。
+第二、三周共用一份 [MiniGPT](02_minigpt_char_lm/src/model.py)。W02 保留原训练、SFT、消融与已有曲线。W03 补充固定 token 与等计算量的规模和语料配比实验，W04 复用同一模型测性能。旧的 E1/E2/E3 是实验编号，[与周次的关系见说明](02_minigpt_char_lm/docs/naming.md)。
 
 ```bash
 # 在根目录运行。W03/W04/W05/W08 和整套单测需要 PyTorch，本机可用 conda activate pytorch_env

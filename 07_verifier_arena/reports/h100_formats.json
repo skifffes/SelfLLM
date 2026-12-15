@@ -1,0 +1,1018 @@
+{
+  "per_n": {
+    "1": {
+      "strict": 9,
+      "also_equation": 36
+    },
+    "3": {
+      "strict": 10,
+      "also_equation": 39
+    },
+    "5": {
+      "strict": 11,
+      "also_equation": 39
+    }
+  },
+  "tasks": [
+    {
+      "id": 0,
+      "prompt": "100+15",
+      "candidates": [
+        "115",
+        "115",
+        "115",
+        "115",
+        "115"
+      ],
+      "strict": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "equation": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "101+14",
+      "candidates": [
+        "115",
+        "101 + 14 = 115.  \n只输出最终整数：**115**",
+        "101 + 14 = 115",
+        "115",
+        "101 + 14 = 115"
+      ],
+      "strict": [
+        true,
+        false,
+        false,
+        true,
+        false
+      ],
+      "equation": [
+        false,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "102+20",
+      "candidates": [
+        "122",
+        "122",
+        "122",
+        "122",
+        "102 + 20 = 122"
+      ],
+      "strict": [
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "equation": [
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "103+8",
+      "candidates": [
+        "103 + 8 = 111",
+        "103 + 8 = 111",
+        "103 + 8 = 111",
+        "103 + 8 = 111",
+        "191"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        true,
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "104+9",
+      "candidates": [
+        "104 + 9 = 113",
+        "104+9 = 113",
+        "94",
+        "104+9=113",
+        "104 + 9 = 113"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        true,
+        true,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "105+24",
+      "candidates": [
+        "105 + 24 = 129",
+        "105 + 24 = 129",
+        "105 + 24 = 129",
+        "105 + 24 = 129",
+        "105 + 24 = 129"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "106+8",
+      "candidates": [
+        "106 + 8 = 114",
+        "106 + 8 = 114",
+        "8",
+        "106 + 8 = 114",
+        "106 + 8 = 114"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        true,
+        true,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "107+6",
+      "candidates": [
+        "107 + 6 = 113",
+        "107 + 6 = 113",
+        "107 + 6 = 113",
+        "107 + 6 = 113",
+        "113"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "equation": [
+        true,
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "108+12",
+      "candidates": [
+        "12",
+        "12",
+        "12",
+        "12",
+        "12"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "109+14",
+      "candidates": [
+        "109 + 14 = 123",
+        "109 + 14 = 123",
+        "109 + 14 = 123",
+        "109 + 14 = 123",
+        "109 + 14 = 123"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "110+12",
+      "candidates": [
+        "110 + 12 = 122",
+        "110 + 12 = 122",
+        "110 + 12 = 122",
+        "110 + 12 = 122",
+        "110 + 12 = 122"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "111+6",
+      "candidates": [
+        "117",
+        "117",
+        "117",
+        "117",
+        "111 + 6 = 117"
+      ],
+      "strict": [
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "equation": [
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "112+22",
+      "candidates": [
+        "112 + 22 = 134",
+        "112 + 22 = 134",
+        "112 + 22 = 134",
+        "112 + 22 = 134",
+        "112 + 22 = 134  \n最终整数：134"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        true,
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "113+11",
+      "candidates": [
+        "113 + 11 = 124",
+        "113 + 11 = 124",
+        "113 + 11 = 124",
+        "113 + 11 = 124",
+        "113 + 11 = 124"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "114+20",
+      "candidates": [
+        "134",
+        "114 + 20 = 134",
+        "114 + 20 = 134",
+        "114 + 20 = 134",
+        "114 + 20 = 134  \n最终整数：**134**"
+      ],
+      "strict": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        false,
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 15,
+      "prompt": "115+2",
+      "candidates": [
+        "115 + 2 = 117",
+        "115 + 2 = 117",
+        "115 + 2 = 117",
+        "115 + 2 = 117",
+        "115 + 2 = 117"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "116+18",
+      "candidates": [
+        "116 + 18 = 134",
+        "116 + 18 = 134",
+        "116 + 18 = 134",
+        "116 + 18 = 134",
+        "116 + 18 = 134"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "117+11",
+      "candidates": [
+        "117 + 11 = 128",
+        "117 + 11 = 128",
+        "117 + 11 = 128",
+        "117 + 11 = 128",
+        "117 + 11 = 128"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 18,
+      "prompt": "118+16",
+      "candidates": [
+        "118 + 16 = 134",
+        "118 + 16 = 134",
+        "118 + 16 = 134",
+        "118 + 16 = 134",
+        "118 + 16 = 134"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 19,
+      "prompt": "119+5",
+      "candidates": [
+        "119 + 5 = 124",
+        "119 + 5 = 124.",
+        "5",
+        "5",
+        "119 + 5 = 124"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        true,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 20,
+      "prompt": "120+9",
+      "candidates": [
+        "120 + 9 = 129",
+        "120 + 9 = 129",
+        "129",
+        "120+9=129",
+        "120 + 9 = 129"
+      ],
+      "strict": [
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "equation": [
+        true,
+        true,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 21,
+      "prompt": "121+5",
+      "candidates": [
+        "126",
+        "121 + 5 = 126",
+        "121 + 5 = 126",
+        "121 + 5 = 126",
+        "121 + 5 = 126"
+      ],
+      "strict": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        false,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 22,
+      "prompt": "122+23",
+      "candidates": [
+        "122 + 23 = 145",
+        "122 + 23 = 145",
+        "122 + 23 = 145",
+        "122 + 23 = 145",
+        "122 + 23 = 145"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 23,
+      "prompt": "123+12",
+      "candidates": [
+        "123 + 12 = 135",
+        "123 + 12 = 135",
+        "123 + 12 = 135  \n**最终整数：135**",
+        "123 + 12 = 135",
+        "123 + 12 = 135"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        true,
+        true,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 24,
+      "prompt": "124+24",
+      "candidates": [
+        "124 + 24 = 148",
+        "124 + 24 = 148",
+        "124 + 24 = 148",
+        "124 + 24 = 148",
+        "124 + 24 = 148"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 25,
+      "prompt": "125+2",
+      "candidates": [
+        "125 + 2 = 127",
+        "125 + 2 = 127",
+        "125 + 2 = 127",
+        "125 + 2 = 127",
+        "125 + 2 = 127"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 26,
+      "prompt": "126+5",
+      "candidates": [
+        "126 + 5 = 131.  \n只输出最终整数：**131**",
+        "126 + 5 = 131",
+        "126 + 5 = 131",
+        "126 + 5 = 131",
+        "126 + 5 = 131"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        false,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 27,
+      "prompt": "127+18",
+      "candidates": [
+        "127 + 18 = 145",
+        "127 + 18 = 145\n\n最终整数：**145**",
+        "127 + 18 = 145",
+        "127 + 18 = 145",
+        "127 + 18 = 145\n\n最终整数：145"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        true,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 28,
+      "prompt": "128+24",
+      "candidates": [
+        "128 + 24 = 152",
+        "128 + 24 = 152",
+        "128 + 24 = 152.  \n**最终整数：152**",
+        "128 + 24 = 152",
+        "128 + 24 = 152"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        true,
+        true,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 29,
+      "prompt": "129+2",
+      "candidates": [
+        "129 + 2 = 131",
+        "129 + 2 = 131",
+        "129 + 2 = 131",
+        "129 + 2 = 131",
+        "129 + 2 = 131"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 30,
+      "prompt": "130+24",
+      "candidates": [
+        "154",
+        "154",
+        "154",
+        "130 + 24 = 154",
+        "130 + 24 = 154"
+      ],
+      "strict": [
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "equation": [
+        false,
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 31,
+      "prompt": "131+8",
+      "candidates": [
+        "131 + 8 = 139",
+        "131 + 8 = 139",
+        "131 + 8 = 139",
+        "131 + 8 = 139",
+        "131 + 8 = 139"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 32,
+      "prompt": "132+5",
+      "candidates": [
+        "132 + 5 = 137",
+        "132 + 5 = 137",
+        "132 + 5 = 137",
+        "132 + 5 = 137",
+        "132 + 5 = 137"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 33,
+      "prompt": "133+19",
+      "candidates": [
+        "133 + 19 = 152",
+        "133 + 19 = 152",
+        "133 + 19 = 152",
+        "133 + 19 = 152",
+        "133 + 19 = 152"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 34,
+      "prompt": "134+18",
+      "candidates": [
+        "134 + 18 = 152  \n只输出最终整数：152",
+        "134 + 18 = 152",
+        "134 + 18 = 152  \n**最终整数：152**",
+        "134 + 18 = 152",
+        "134 + 18 = 152"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        false,
+        true,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 35,
+      "prompt": "135+14",
+      "candidates": [
+        "135 + 14 = 149",
+        "135 + 14 = 149",
+        "135 + 14 = 149",
+        "135 + 14 = 149",
+        "135 + 14 = 149"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 36,
+      "prompt": "136+10",
+      "candidates": [
+        "146",
+        "136 + 10 = 146",
+        "146",
+        "146",
+        "146"
+      ],
+      "strict": [
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "equation": [
+        false,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 37,
+      "prompt": "137+20",
+      "candidates": [
+        "157",
+        "157",
+        "157",
+        "157",
+        "137 + 20 = 157  \n**最终整数：157**"
+      ],
+      "strict": [
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "equation": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 38,
+      "prompt": "138+22",
+      "candidates": [
+        "138 + 22 = 160  \n**最终整数：160**",
+        "138 + 22 = 160",
+        "138 + 22 = 160",
+        "138 + 22 = 160",
+        "138 + 22 = 160"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        false,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 39,
+      "prompt": "139+14",
+      "candidates": [
+        "139 + 14 = 153",
+        "139 + 14 = 153",
+        "139 + 14 = 153",
+        "139 + 14 = 153",
+        "139 + 14 = 153"
+      ],
+      "strict": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "equation": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  ]
+}
