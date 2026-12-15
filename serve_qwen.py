@@ -78,6 +78,7 @@ def main():
     parser.add_argument("--weights", required=True, type=Path)
     parser.add_argument("--backend", choices=["sdpa", "eager"], required=True)
     parser.add_argument("--length", type=int, required=True)
+    parser.add_argument("--paired", action="store_true", help="SDPA with KV, same ID at each position")
     parser.add_argument("--smoke", action="store_true")
     args = parser.parse_args()
     import torch
@@ -88,6 +89,8 @@ def main():
     options = cfg["profiles"]["h100"]
     if args.length not in options["lengths"]:
         parser.error("Choose a configured context length")
+    if args.paired and (args.backend != "sdpa" or args.smoke):
+        parser.error("--paired requires full SDPA measurements")
     env = {}
     device_for("h100", env)
     tok = AutoTokenizer.from_pretrained(args.weights, local_files_only=True)
@@ -100,15 +103,32 @@ def main():
     reps = 3 if args.smoke else options["repeats"]
     warmup = 1 if args.smoke else options["warmup"]
     name = f"{args.backend}_{args.length}" + ("_smoke" if args.smoke else "")
+    if args.paired:
+        name = f"paired_{args.length}"
     out = directory(8) / "outputs/qwen_h100" / name
     out.mkdir(exist_ok=False, parents=True)
     dump(out / "config.json", dict(model=cfg["target"]["model"], backend=args.backend, decode=steps,
-                                    length=args.length, warmup=warmup, reps=reps, batch=1, dtype="bf16"))
+                                    length=args.length, paired=args.paired, warmup=warmup, reps=reps, batch=1, dtype="bf16"))
     rows = []
     rng = random.Random(cfg["seed"])
     numbers = rng.sample(range(100000, 1000000), reps + warmup)
     with torch.inference_mode(), (out / "trace.jsonl").open("w", encoding="utf8") as f:
         for i, number in enumerate(numbers, -warmup):
+            if args.paired:
+                positions = cfg["target"]["positions"]
+                ordered = positions[i % 3:] + positions[:i % 3]
+                for position in ordered if i >= 0 else ordered[:1]:
+                    tokens = prompt_ids(tok, args.length, position, number)
+                    assert len(tokens) == args.length
+                    output, _ = measure(model, torch.tensor([tokens], device="cuda"), True, steps)
+                    if i < 0:
+                        continue
+                    end = output.index(tok.eos_token_id) if tok.eos_token_id in output else len(output)
+                    answer = tok.decode(output[:end], skip_special_tokens=True).strip()
+                    row = dict(length=args.length, position=position, number=number, correct=answer==str(number))
+                    rows.append(row)
+                    print(json.dumps(dict(row, answer=answer)), file=f, flush=True)
+                continue
             position = cfg["target"]["positions"][i % 3]
             tokens = prompt_ids(tok, args.length, position, number)
             assert len(tokens) == args.length
@@ -124,7 +144,9 @@ def main():
                 print(json.dumps(dict(row, expected=number, answer=answer)), file=f, flush=True)
             if i >= 0 and (i+1) % 5 == 0:
                 print(i+1, "pairs complete", flush=True)
-    dump(out / "metrics.json", dict(environment=env, result=summary(rows)))
+    if args.paired:
+        assert len({(r["position"], r["number"]) for r in rows}) == len(rows) == 3 * reps
+    dump(out / "metrics.json", dict(environment=env, result=rows if args.paired else summary(rows)))
 
 
 if __name__ == "__main__":

@@ -36,6 +36,8 @@ Qwen 采用本地 safetensors 权重。每个目录包含对应配置、分词�
 | W05 / W06 / W08 / W09 / W10 / W13 | Qwen/Qwen3-1.7B | `70d244cc86ccca08cf5af4e1e306ecf908b1ad5e` |
 | W07 / W15 | Qwen/Qwen3-0.6B | `c1899de289a04d12100db370d81485cdf75e47ca` |
 
+W09 专用向量对照另用 [BAAI/bge-small-zh-v1.5](https://huggingface.co/BAAI/bge-small-zh-v1.5/tree/7999e1d3359715c523056ef9478215996d62a620)，离线放置在 `weights/bge-small-zh-v1.5`。使用原生 safetensors 权重。
+
 W11 与 W12 使用 [OpenAI CLIP ViT-B/32](https://huggingface.co/openai/clip-vit-base-patch32/tree/3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268) 和 [Whisper tiny](https://huggingface.co/openai/whisper-tiny/tree/169d4a4341b33bc18d8881c4b69c2e104e1cc0af) 的模型、处理器与分词器文件。分别放入 `weights/clip-vit-base-patch32` 和 `weights/whisper-tiny`。CLIP 的原始权重在本地 PyTorch 2.10 上执行 `python convert_clip.py /path/to/clip-vit-base-patch32` 转为 safetensors。脚本校验指定版本的 SHA-256，仅加载权重。服务器只使用转换结果。Whisper 直接使用官方 safetensors。
 
 在基础队列写入 `stage_logs/status.json` 后，只启动一次扩展队列。它等待基础任务完成后再占用同一张卡，按权重到位顺序穿插模型短测和正式实验。若权重未到位则先做其余扩展组。无可运行任务时只等待文件就绪，不持有 GPU 上下文。
@@ -73,6 +75,8 @@ python finish_h100.py --weights-root /path/to/weights --execute
 - W07 重新训练格式奖励分支，每个种子达到对应精确奖励的更新次数就停止。用独立题比较严格分数，同时报告实际采样组数。
 - W06 保持题集、评分器、温度和输出预算，在提示词前增加一个格式示例。该题与答案均不在评测集中。
 - W15 固定每步 32 条、200 次更新，补测 1、2、4、16、24、31、32 条回放。全回放组不接触新任务训练样本。
+
+- W09 对比 BM25、BGE 及其倒数排名融合。W08 在同一编号上比较三种信息位置，独立于首次测速。
 
 ## 预算与输出
 

@@ -26,6 +26,14 @@ def jobs(root):
     for seed in seeds:
         yield f"w15_sweep_{seed}", ["continual_qwen.py", *small, "--seed", str(seed), "--sweep"], 8
 
+    bge = ["rag_qwen.py", *medium, "--bge", str(root / "bge-small-zh-v1.5")]
+    yield "w09_bge_smoke", [*bge, "--smoke"], 4
+    yield "w09_bge", bge, 8
+    lengths = json.loads((directory(8) / "config.json").read_text(encoding="utf8"))["profiles"]["h100"]["lengths"]
+    for length in lengths:
+        yield f"w08_paired_{length}", ["serve_qwen.py", *medium, "--length", str(length),
+                                        "--backend", "sdpa", "--paired"], 6
+
 
 def main():
     parser = argparse.ArgumentParser()

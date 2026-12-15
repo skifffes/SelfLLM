@@ -28,9 +28,23 @@ def representations(model, tok, sentences):
     return torch.nn.functional.normalize(torch.stack(vectors), dim=1)
 
 
-def rank(model, tok, notes, queries):
+def bge_embeddings(folder, documents, queries):
+    import torch
+    from transformers import AutoTokenizer, AutoModel
+    tokenizer = AutoTokenizer.from_pretrained(folder, local_files_only=True)
+    encoder = AutoModel.from_pretrained(folder, use_safetensors=True, local_files_only=True).eval().cuda()
+    if encoder.config.model_type != "bert" or encoder.config.hidden_size != 512:
+        raise ValueError("Expected BGE small zh v1.5")
+    prefix = "为这个句子生成表示以用于检索相关文章："
+    texts = documents + [prefix + q for q in queries]
+    inputs = tokenizer(texts, padding=True, return_tensors="pt").to("cuda")
+    assert inputs.input_ids.shape[1] <= encoder.config.max_position_embeddings
+    return torch.nn.functional.normalize(encoder(**inputs).last_hidden_state[:, 0], dim=1)
+
+
+def rank(model, tok, notes, queries, bge=None):
     text = [p["title"] + " " + p["why"] for p in notes]
-    embed = representations(model, tok, text + queries)
+    embed = bge_embeddings(bge, text, queries) if bge else representations(model, tok, text + queries)
     scores = embed[len(text):] @ embed[:len(text)].T
     terms = load(directory(9) / "src/experiment.py").terms
     retrieve = load(directory(9) / "src/core_reference.py").retrieve
@@ -71,6 +85,7 @@ def parse(text):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--weights", required=True, type=Path)
+    parser.add_argument("--bge", type=Path, help="Run the dedicated retrieval control")
     parser.add_argument("--smoke", action="store_true")
     args = parser.parse_args()
     import torch
@@ -80,7 +95,11 @@ def main():
     env = {}
     device_for("h100", env)
     cfg = json.loads((directory(9) / "config.json").read_text(encoding="utf8"))["target"]
-    out = directory(9) / "outputs/qwen_h100" / ("check" if args.smoke else "notes")
+    name = "check" if args.smoke else "notes"
+    if args.bge:
+        cfg["encoder"] = "BAAI/bge-small-zh-v1.5"
+        name = "bge_check" if args.smoke else "bge"
+    out = directory(9) / "outputs/qwen_h100" / name
     out.mkdir(exist_ok=False, parents=True)
     dump(out / "config.json", cfg)
     model = AutoModelForCausalLM.from_pretrained(args.weights, torch_dtype=torch.bfloat16,
@@ -93,13 +112,16 @@ def main():
         questions = questions[:1]
     records = [f"{n['id']} {n['year']} {n['title']} {n['why']}" for n in notes]
     with torch.inference_mode():
-        rankings = rank(model, tok, notes, questions)
+        rankings = rank(model, tok, notes, questions, args.bge)
     results = {}
     start = time.monotonic()
     with (out / "trace.jsonl").open("w", encoding="utf8") as trace:
         for i, query in enumerate(questions):
             variants = {"closed": [], **rankings[i]}
-            if not args.smoke:
+            if args.bge:
+                variants = {"bm25": rankings[i]["bm25"], "bge": rankings[i]["embedding"],
+                            "bm25_bge": rankings[i]["hybrid"]}
+            elif not args.smoke:
                 for cap in cfg["contexts"]:
                     for pos in ("head", "middle", "tail"):
                         variants[f"oracle_{cap}_{pos}"] = context_for(records, i, pos, cap, tok)

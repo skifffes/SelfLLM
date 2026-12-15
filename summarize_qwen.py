@@ -127,7 +127,18 @@ def reward():
 
 def context():
     measurements = []
+    paired = []
+    for path in completed(8, "paired_*"):
+        paired.extend(read(path)["result"])
+    if paired:
+        save(8, "h100_position.csv", paired)
+    for path in completed(9, "bge"):
+        meta = read(path)
+        assert meta["queries"] == 30
+        save(9, "h100_bge.csv", [dict(method=k, **v) for k, v in meta["result"].items()])
     for path in completed(8, "*"):
+        if path.parent.name.startswith("paired_"):
+            continue
         if "smoke" in path.parent.name:
             continue
         config = read(path.parent / "config.json")
