@@ -18,8 +18,8 @@
 | W02 | [`02_minigpt_char_lm`](./02_minigpt_char_lm) | MiniGPT 字符级 LM | PRETRAIN · P0 | 代码 + 张量形状说明 + loss 曲线 + 生成样例 | 原实验保留，4 个测试脚本通过 |
 | W03 | [`03_micro_scaling_mixture`](./03_micro_scaling_mixture) | Micro Scaling + Mixture | PRETRAIN · P0 | 配置表 + loss/step/速度/显存曲线 + 1 页结论 | H100 基础 18 组、扩展 45 组 |
 | W04 | [`04_mini_train_profiler`](./04_mini_train_profiler) | Mini Train Profiler | TRAIN · P0 | 实验脚本 + 结果 CSV + 两张图 + 内存预算表 | H100 基础 15 组、扩展 135 组 |
-| W05 | [`05_tiny_adapter_lora`](./05_tiny_adapter_lora) | Tiny Adapter（1.7B LoRA + 数据消融） | POSTTRAIN · P0 | 训练配置/Adapter + held-out 测试表 + 失败分析 | 数据就绪，LoRA 待跑 |
-| W06 | [`06_reasoning_arena`](./06_reasoning_arena) | Reasoning Arena | REASON · P0 | 评测 JSONL + Accuracy/Token/Latency 图 + 错误归因 | 题集就绪，推理待跑 |
+| W05 | [`05_tiny_adapter_lora`](./05_tiny_adapter_lora) | Tiny Adapter（1.7B LoRA + 数据消融） | POSTTRAIN · P0 | 训练配置/Adapter + held-out 测试表 + 失败分析 | 独立 LoRA 对照已跑 3 个种子 |
+| W06 | [`06_reasoning_arena`](./06_reasoning_arena) | Reasoning Arena | REASON · P0 | 评测 JSONL + Accuracy/Token/Latency 图 + 错误归因 | 3 策略 × 60 题 × 3 种子 |
 | W07 | [`07_verifier_arena`](./07_verifier_arena) | Verifier Arena | REASON · P0 | Verifier 单测 + pass@N 曲线 + 投机案例 | H100 采样 200 条，已复核格式 |
 | W08 | [`08_context_serving_bench`](./08_context_serving_bench) | Context & Serving Bench | SERVE · P1 | 可复现 Benchmark + Latency/VRAM + 位置准确率图 | 注意力核已测，整机服务待跑 |
 | W09 | [`09_paper_rag`](./09_paper_rag) | Paper RAG | RETRIEVE · P1 | 索引 + Retrieval/Answer 评测 + 引用样例 | 文本检索已测，模型评测待跑 |
