@@ -1,0 +1,37 @@
+{
+  "week": 7,
+  "seed": 1337,
+  "profiles": {
+    "smoke": {
+      "held_out": 5,
+      "budgets": [
+        1,
+        3,
+        5
+      ]
+    },
+    "offline": {
+      "held_out": 40,
+      "budgets": [
+        1,
+        3,
+        5
+      ]
+    }
+  },
+  "target": {
+    "model": "Qwen/Qwen3-0.6B",
+    "held_out": 40,
+    "budgets": [
+      1,
+      3,
+      5
+    ],
+    "extension": "GRPO + LoRA",
+    "group_size": 4,
+    "max_prompt": 256,
+    "max_completion": 256,
+    "max_updates": 100,
+    "temperature": 0.7
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "week": 3,
+  "seed": 1337,
+  "profiles": {
+    "h100": {
+      "sources": [
+        "pg1342",
+        "pg2701"
+      ],
+      "context": 256,
+      "batch": 32,
+      "lr": 0.0003,
+      "steps": 1200,
+      "warmup": 0,
+      "eval_batches": 10,
+      "log_every": 50,
+      "shapes": [
+        [
+          6,
+          320,
+          5
+        ],
+        [
+          8,
+          512,
+          8
+        ],
+        [
+          10,
+          640,
+          8
+        ]
+      ],
+      "ratios": [
+        0.25,
+        0.75
+      ],
+      "split_seed": 1337,
+      "eval_interval": 200
+    },
+    "4090": {
+      "sources": [
+        "pg1342",
+        "pg2701"
+      ],
+      "context": 256,
+      "batch": 32,
+      "lr": 0.0003,
+      "steps": 1200,
+      "warmup": 0,
+      "eval_batches": 10,
+      "log_every": 50,
+      "shapes": [
+        [
+          6,
+          320,
+          5
+        ],
+        [
+          8,
+          512,
+          8
+        ],
+        [
+          10,
+          640,
+          8
+        ]
+      ],
+      "ratios": [
+        0.25,
+        0.75
+      ]
+    },
+    "smoke": {
+      "sources": [
+        "pg1342",
+        "pg2701"
+      ],
+      "context": 64,
+      "batch": 4,
+      "lr": 0.0003,
+      "steps": 4,
+      "warmup": 0,
+      "eval_batches": 1,
+      "log_every": 1,
+      "shapes": [
+        [
+          2,
+          64,
+          4
+        ],
+        [
+          3,
+          96,
+          4
+        ]
+      ],
+      "ratios": [
+        0.25,
+        0.75
+      ]
+    },
+    "local": {
+      "sources": [
+        "pg1342",
+        "pg2701"
+      ],
+      "context": 128,
+      "batch": 8,
+      "lr": 0.0003,
+      "steps": 160,
+      "warmup": 0,
+      "eval_batches": 6,
+      "log_every": 10,
+      "shapes": [
+        [
+          3,
+          112,
+          4
+        ],
+        [
+          5,
+          160,
+          5
+        ],
+        [
+          4,
+          256,
+          8
+        ]
+      ],
+      "ratios": [
+        0.25,
+        0.75
+      ]
+    }
+  },
+  "target": {
+    "parameters_m": [
+      8,
+      25,
+      50
+    ],
+    "fixed_tokens_per_case": 9830400
+  }
+}

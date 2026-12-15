@@ -1,0 +1,36 @@
+{
+  "week": 9,
+  "seed": 1337,
+  "profiles": {
+    "smoke": {
+      "documents": 60,
+      "questions": 3,
+      "k": 3
+    },
+    "offline": {
+      "documents": 60,
+      "questions": 30,
+      "k": 3
+    }
+  },
+  "target": {
+    "model": "Qwen/Qwen3-1.7B",
+    "retrievers": [
+      "BM25",
+      "embedding",
+      "hybrid"
+    ],
+    "contexts": [
+      2048,
+      4096,
+      8192
+    ],
+    "questions": 30,
+    "k": 3,
+    "metrics": [
+      "recall",
+      "answer_accuracy",
+      "citation_match"
+    ]
+  }
+}

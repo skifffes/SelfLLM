@@ -1,0 +1,40 @@
+# W13 · Stateful Sandbox Agent：执行、恢复与回滚
+
+用三种白名单工具执行 20 个可重放任务，故意中断连接、重试、传坏参数，验证持久化、回滚和幂等。
+
+## 本次进度
+
+20 个任务完整恢复。20 次模拟超时均触发事务回滚，重试和重放后重复写入为 0。
+
+参数校验拒绝未知工具、坏类型与多余字段。三种操作是整数相加、读取合成公开值、写沙箱完成标志。每个任务最多六步，SQLite 用任务号和操作号唯一约束。同一 ID 携带不同请求应拒绝。当前使用固定工作流，模型自主规划待做。
+
+## 动手练习
+
+编辑 [src/core.py](src/core.py)。严格校验工具及参数。add 只收两个整数 a,b（排除 bool），lookup 只收字符串 key，mark 只收布尔值 done。未知工具、多余或缺失字段都返回 False。
+
+在仓库根目录执行。未填时学生单测会跳过，直接运行学生入口会提示待实现函数。先读 [测试](tests/test_w13_core.py)，完成后与 [参考答案](src/core_reference.py) 对照。
+
+```bash
+python 13_stateful_sandbox_agent/tests/test_w13_core.py -v
+python atlas.py 13 --reference --profile offline
+python atlas.py 13 --profile offline
+```
+
+[实验代码](src/experiment.py) · [参数](config.json) · [依赖](requirements.txt) · [复盘](notes/review.md)
+
+`profiles` 是 atlas.py 可执行的档位，默认 smoke。输出分版本保存在本周 `outputs/`，同名实验重跑会更新指标。`target` 记录正式目标，具体已实现范围见上文。
+
+## V3 课程原文
+
+下面保留原始任务。涉及模型大小、题量和硬件时，按本周 config.json 的正式配置执行。
+
+- [ ] 实现 3 个白名单工具（算术、只读知识查询、模拟任务状态更新），使用 JSON schema 校验参数。
+- [ ] 按状态机组织 Plan/Act/Observe/Verify，SQLite 记录 checkpoints、任务 trace 和幂等 action IDs。
+- [ ] 注入超时、坏参数和中途断开，验证恢复、重试与副作用去重。
+
+交付物为Sandbox Agent + Trace + Retry/Resume 演示 + 20 题评测。最多 6 步、有工具 allowlist 和回滚；同一操作重放不会产生双重副作用。
+
+## 精读
+
+- ReAct: Synergizing Reasoning and Acting in Language Models
+- SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering

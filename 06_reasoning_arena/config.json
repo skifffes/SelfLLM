@@ -1,0 +1,24 @@
+{
+  "week": 6,
+  "seed": 1337,
+  "profiles": {
+    "smoke": {
+      "questions": 30,
+      "k": 3
+    }
+  },
+  "target": {
+    "model": "Qwen/Qwen3-1.7B",
+    "questions": 60,
+    "levels": 3,
+    "methods": [
+      "direct",
+      "cot",
+      "self_consistency"
+    ],
+    "k": 3,
+    "thinking": false,
+    "total_new_tokens_per_question": 384,
+    "temperature": 0.7
+  }
+}

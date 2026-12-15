@@ -1,0 +1,65 @@
+{
+  "week": 8,
+  "seed": 1337,
+  "profiles": {
+    "h100": {
+      "lengths": [
+        256,
+        512,
+        1024,
+        2048,
+        4096
+      ],
+      "decode": 32,
+      "warmup": 5,
+      "repeats": 30
+    },
+    "4090": {
+      "lengths": [
+        256,
+        512,
+        1024,
+        2048,
+        4096
+      ],
+      "decode": 32,
+      "warmup": 5,
+      "repeats": 30
+    },
+    "smoke": {
+      "lengths": [
+        64,
+        256
+      ],
+      "decode": 4,
+      "warmup": 5,
+      "repeats": 10
+    },
+    "local": {
+      "lengths": [
+        256,
+        512,
+        1024,
+        2048
+      ],
+      "decode": 16,
+      "warmup": 5,
+      "repeats": 20
+    }
+  },
+  "target": {
+    "model": "Qwen/Qwen3-1.7B",
+    "concurrency": 1,
+    "backend": [
+      "HF SDPA",
+      "vLLM"
+    ],
+    "dtype": "bf16",
+    "positions": [
+      "head",
+      "middle",
+      "tail"
+    ],
+    "max_new_tokens": 64
+  }
+}

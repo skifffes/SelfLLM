@@ -1,0 +1,40 @@
+# W12 · Video-to-Plan：抽帧 + 目标检索 + 状态机动作规划
+
+在模拟视频时间轴上依次识别目标事件，比较不同采样率下的漏检。所有动作仅输出离线日志。
+
+## 本次进度
+
+模拟时间轴有 24 帧。取 4 或 8 帧时漏看 open，取 12 帧时漏看 place，完整序列才能完成。
+
+只测确定性动作状态机。未读取真实视频、未运行 ASR 或视觉模型，也不连接实体设备。真实采样时须记录视频来源、时间戳与标注。
+
+## 动手练习
+
+编辑 [src/core.py](src/core.py)。从按时间排列的观测值中依次匹配目标序列，允许插入无关帧。返回下一目标，全部完成时返回 None。
+
+在仓库根目录执行。未填时学生单测会跳过，直接运行学生入口会提示待实现函数。先读 [测试](tests/test_w12_core.py)，完成后与 [参考答案](src/core_reference.py) 对照。
+
+```bash
+python 12_video_to_plan/tests/test_w12_core.py -v
+python atlas.py 12 --reference --profile offline
+python atlas.py 12 --profile offline
+```
+
+[实验代码](src/experiment.py) · [参数](config.json) · [依赖](requirements.txt) · [复盘](notes/review.md)
+
+`profiles` 是 atlas.py 可执行的档位，默认 smoke。输出分版本保存在本周 `outputs/`，同名实验重跑会更新指标。`target` 记录正式目标，具体已实现范围见上文。
+
+## V3 课程原文
+
+下面保留原始任务。涉及模型大小、题量和硬件时，按本周 config.json 的正式配置执行。
+
+- [ ] 使用自录 15–30 秒短视频，用 OpenCV 每秒抽 1 帧/2 帧，标记 3–5 个事件。
+- [ ] 用 CLIP 计算片段与文本指令的匹配，比较时间顺序是否影响任务判断。
+- [ ] 在模拟场景里用确定性状态机输出下一步动作，记录误检和延迟；不接真实机器人执行。
+
+交付物为短视频/帧索引 + 时序检索 + 简单动作状态图。能够区分感知、预测、规划、控制；不声称复现 VLA 的真实策略训练。
+
+## 精读
+
+- RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control
+- World Models

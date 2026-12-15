@@ -1,0 +1,28 @@
+{
+  "week": 13,
+  "seed": 1337,
+  "profiles": {
+    "smoke": {
+      "tasks": 2,
+      "max_steps": 6
+    },
+    "offline": {
+      "tasks": 20,
+      "max_steps": 6
+    }
+  },
+  "target": {
+    "model": "Qwen/Qwen3-1.7B",
+    "tasks": 20,
+    "max_steps": 6,
+    "tools": [
+      "add",
+      "lookup",
+      "mark"
+    ],
+    "modes": [
+      "workflow",
+      "agent"
+    ]
+  }
+}

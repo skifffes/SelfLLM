@@ -1,0 +1,71 @@
+{
+  "result": {
+    "dev": 30,
+    "candidates": [
+      {
+        "id": 0,
+        "limit": 1,
+        "correct": 21,
+        "cost": 30,
+        "violations": 0,
+        "decision": "lower_rank"
+      },
+      {
+        "id": 1,
+        "limit": 2,
+        "correct": 28,
+        "cost": 60,
+        "violations": 0,
+        "decision": "lower_rank"
+      },
+      {
+        "id": 2,
+        "limit": 3,
+        "correct": 29,
+        "cost": 90,
+        "violations": 0,
+        "decision": "lower_rank"
+      },
+      {
+        "id": 3,
+        "limit": 4,
+        "correct": 30,
+        "cost": 120,
+        "violations": 0,
+        "decision": "selected"
+      },
+      {
+        "id": 4,
+        "limit": 6,
+        "correct": 30,
+        "cost": 171,
+        "violations": 0,
+        "decision": "over_budget"
+      }
+    ],
+    "winner": 3,
+    "rollback_to": 0,
+    "final_tests_run": 0
+  },
+  "environment": {
+    "python": "3.13.12",
+    "platform": "Windows"
+  },
+  "elapsed_s": 0.0433,
+  "config": {
+    "dev": 30,
+    "query_limits": [
+      1,
+      2,
+      3,
+      4,
+      6
+    ],
+    "budget": 120,
+    "seed": 1337,
+    "profile": "offline",
+    "implementation": "core_reference",
+    "budget_minutes": 120
+  },
+  "command": "python atlas.py 16 --reference --profile offline"
+}

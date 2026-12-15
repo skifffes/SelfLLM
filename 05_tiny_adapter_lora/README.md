@@ -1,0 +1,44 @@
+# W05 · Tiny Adapter：Qwen3-1.7B LoRA + 数据质量消融
+
+冻结线性分类器，用低秩增量学习合成标签。比较基座、干净训练和污染训练，检查冻结权重逐元素不变。
+
+## 本次进度
+
+已生成 1,000 条干净指令、对应的 1,000 条对照指令和 100 条隔离测试。对照组只替换 100 条答案，输入与顺序不变。
+
+短测只训练线性层低秩增量。正式任务为将四位订单号转为 JSON，保留前导零。Qwen3-1.7B 的 q_proj、v_proj 采用 r=8，两个训练分支分别从同一冻结基座开始。只监督答案与结束符，分别记录字段格式与值正确率。
+
+## 动手练习
+
+编辑 [src/core.py](src/core.py)。返回 W + (alpha/r) * B @ A。W[out,in]、A[r,in]、B[out,r] 为张量，不能原地修改 W。
+
+在仓库根目录执行。未填时学生单测会跳过，直接运行学生入口会提示待实现函数。先读 [测试](tests/test_w05_core.py)，完成后与 [参考答案](src/core_reference.py) 对照。
+
+```bash
+python 05_tiny_adapter_lora/tests/test_w05_core.py -v
+python atlas.py 5 --reference --profile smoke
+python atlas.py 5 --profile smoke
+python prepare_tasks.py
+python qwen_tasks.py 5  # 仅查看正式配置
+# 单卡 H100 上准备好 PyTorch，参照根目录 H100_EXPERIMENTS.md 安装依赖 并准备对应模型后执行
+python qwen_tasks.py 5 --profile h100 --weights /path/to/local/Qwen3
+```
+
+[实验代码](src/experiment.py) · [参数](config.json) · [依赖](requirements.txt) · [复盘](notes/review.md)
+
+`profiles` 是 atlas.py 可执行的档位，默认 smoke。输出分版本保存在本周 `outputs/`，同名实验重跑会更新指标。`target` 记录正式目标，具体已实现范围见上文。
+
+## V3 课程原文
+
+下面保留原始任务。涉及模型大小、题量和硬件时，按本周 config.json 的正式配置执行。
+
+- [ ] 自制 100–200 条公开/合成短任务，划分训练与固定测试；加入少量故意低质量样本以做对照。
+- [ ] 尝试 Qwen3-0.6B 短序列 LoRA（r=4/8，microbatch=1，sequence≤256），先做显存探测。
+- [ ] 比较未训练、干净 SFT 和混入脏数据后的准确率与格式遵守率。
+
+交付物为训练配置/Adapter + held-out 测试表 + 失败分析。同一个固定测试集比较；不能只靠几条对话样例证明模型变强。
+
+## 精读
+
+- Training Language Models to Follow Instructions with Human Feedback
+- Direct Preference Optimization: Your Language Model is Secretly a Reward Model

@@ -156,13 +156,17 @@ def test_end_to_end_sample_batch():
         block = 16
         ds = BinDataset(prefix + ".bin", block, mask_path=prefix + "_mask.bin", seed=0)
         hits = 0
-        for _ in range(400):
-            x, y, m = ds.sample_batch(8, torch.device("cpu"))
-            mask_b = m.bool()
-            ends = y == tok.end_id
-            assert not (ends & ~mask_b).any(), \
-                "a <|end|> appeared in y with mask=0: end token is not being trained"
-            hits += int((ends & mask_b).sum())
+        try:
+            for _ in range(400):
+                x, y, m = ds.sample_batch(8, torch.device("cpu"))
+                mask_b = m.bool()
+                ends = y == tok.end_id
+                assert not (ends & ~mask_b).any(), \
+                    "a <|end|> appeared in y with mask=0: end token is not being trained"
+                hits += int((ends & mask_b).sum())
+        finally:
+            # Windows cannot remove the temp files until both memmaps are released.
+            del ds
 
     assert hits > 0, "sample_batch never sampled a window containing <|end|>"
 

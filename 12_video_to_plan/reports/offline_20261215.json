@@ -1,0 +1,151 @@
+{
+  "result": [
+    {
+      "indices": [
+        0,
+        6,
+        12,
+        18
+      ],
+      "observed": [
+        "idle",
+        "idle",
+        "idle",
+        "close"
+      ],
+      "next_goal": "open"
+    },
+    {
+      "indices": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "observed": [
+        "idle",
+        "idle",
+        "idle",
+        "place",
+        "idle",
+        "idle",
+        "close",
+        "idle"
+      ],
+      "next_goal": "open"
+    },
+    {
+      "indices": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22
+      ],
+      "observed": [
+        "idle",
+        "open",
+        "idle",
+        "idle",
+        "idle",
+        "idle",
+        "idle",
+        "idle",
+        "idle",
+        "close",
+        "idle",
+        "idle"
+      ],
+      "next_goal": "place"
+    },
+    {
+      "indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "observed": [
+        "idle",
+        "idle",
+        "open",
+        "idle",
+        "idle",
+        "idle",
+        "idle",
+        "idle",
+        "idle",
+        "place",
+        "idle",
+        "idle",
+        "idle",
+        "idle",
+        "idle",
+        "idle",
+        "idle",
+        "idle",
+        "close",
+        "idle",
+        "idle",
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "next_goal": null
+    }
+  ],
+  "environment": {
+    "python": "3.13.12",
+    "platform": "Windows"
+  },
+  "elapsed_s": 0.004,
+  "config": {
+    "strides": [
+      6,
+      3,
+      2,
+      1
+    ],
+    "goals": [
+      "open",
+      "place",
+      "close"
+    ],
+    "seed": 1337,
+    "profile": "offline",
+    "implementation": "core_reference",
+    "budget_minutes": 120
+  },
+  "command": "python atlas.py 12 --reference --profile offline"
+}

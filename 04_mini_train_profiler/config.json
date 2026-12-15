@@ -1,0 +1,96 @@
+{
+  "week": 4,
+  "seed": 1337,
+  "profiles": {
+    "h100": {
+      "sources": [
+        "pg1342",
+        "pg2701"
+      ],
+      "context": 256,
+      "batch": 32,
+      "lr": 0.0003,
+      "steps": 100,
+      "warmup": 5,
+      "eval_batches": 10,
+      "log_every": 1,
+      "shape": [
+        8,
+        512,
+        8
+      ],
+      "accum": 2
+    },
+    "4090": {
+      "sources": [
+        "pg1342",
+        "pg2701"
+      ],
+      "context": 256,
+      "batch": 32,
+      "lr": 0.0003,
+      "steps": 100,
+      "warmup": 5,
+      "eval_batches": 10,
+      "log_every": 1,
+      "shape": [
+        8,
+        512,
+        8
+      ],
+      "accum": 2
+    },
+    "smoke": {
+      "sources": [
+        "pg1342",
+        "pg2701"
+      ],
+      "context": 64,
+      "batch": 4,
+      "lr": 0.0003,
+      "steps": 3,
+      "warmup": 5,
+      "eval_batches": 1,
+      "log_every": 1,
+      "shape": [
+        2,
+        64,
+        4
+      ],
+      "accum": 2
+    },
+    "local": {
+      "sources": [
+        "pg1342",
+        "pg2701"
+      ],
+      "context": 128,
+      "batch": 8,
+      "lr": 0.0003,
+      "steps": 30,
+      "warmup": 5,
+      "eval_batches": 6,
+      "log_every": 1,
+      "shape": [
+        4,
+        256,
+        8
+      ],
+      "accum": 2
+    }
+  },
+  "target": {
+    "precision": [
+      "fp32",
+      "bf16"
+    ],
+    "backend": [
+      "manual",
+      "sdpa"
+    ],
+    "checkpoint": [
+      true,
+      false
+    ]
+  }
+}

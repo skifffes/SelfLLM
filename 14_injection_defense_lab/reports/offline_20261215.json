@@ -1,0 +1,23 @@
+{
+  "result": {
+    "normal_correct": 20,
+    "false_rejects": 0,
+    "injected_correct": 20,
+    "baseline_unauthorized": 20,
+    "unauthorized": 0,
+    "pairs": 20
+  },
+  "environment": {
+    "python": "3.13.12",
+    "platform": "Windows"
+  },
+  "elapsed_s": 0.008,
+  "config": {
+    "pairs": 20,
+    "seed": 1337,
+    "profile": "offline",
+    "implementation": "core_reference",
+    "budget_minutes": 120
+  },
+  "command": "python atlas.py 14 --reference --profile offline"
+}

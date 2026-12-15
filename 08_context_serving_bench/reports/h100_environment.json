@@ -1,0 +1,32 @@
+[
+  {
+    "seed": 1337,
+    "python": "3.10.12",
+    "platform": "Linux",
+    "device": "NVIDIA H100 80GB HBM3",
+    "torch": "2.2.0a0+81ea7a4",
+    "cuda": "12.3",
+    "free_mib": 80482,
+    "bf16": true
+  },
+  {
+    "seed": 2026,
+    "python": "3.10.12",
+    "platform": "Linux",
+    "device": "NVIDIA H100 80GB HBM3",
+    "torch": "2.2.0a0+81ea7a4",
+    "cuda": "12.3",
+    "free_mib": 80482,
+    "bf16": true
+  },
+  {
+    "seed": 3407,
+    "python": "3.10.12",
+    "platform": "Linux",
+    "device": "NVIDIA H100 80GB HBM3",
+    "torch": "2.2.0a0+81ea7a4",
+    "cuda": "12.3",
+    "free_mib": 80482,
+    "bf16": true
+  }
+]

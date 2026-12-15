@@ -1,0 +1,21 @@
+{
+  "result": {
+    "completed": 20,
+    "rolled_back": 20,
+    "duplicate_writes": 0
+  },
+  "environment": {
+    "python": "3.13.12",
+    "platform": "Windows"
+  },
+  "elapsed_s": 0.4046,
+  "config": {
+    "tasks": 20,
+    "max_steps": 6,
+    "seed": 1337,
+    "profile": "offline",
+    "implementation": "core_reference",
+    "budget_minutes": 120
+  },
+  "command": "python atlas.py 13 --reference --profile offline"
+}

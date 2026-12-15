@@ -1,0 +1,22 @@
+{
+  "week": 11,
+  "seed": 1337,
+  "profiles": {
+    "smoke": {
+      "images": 16
+    }
+  },
+  "target": {
+    "encoder": "openai/clip-vit-base-patch32",
+    "images": 100,
+    "asr": "openai/whisper-tiny",
+    "clips": 3,
+    "optional_vlm": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "metrics": [
+      "top1",
+      "cer",
+      "latency_ms",
+      "peak_mib"
+    ]
+  }
+}

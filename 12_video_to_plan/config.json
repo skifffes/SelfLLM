@@ -1,0 +1,45 @@
+{
+  "week": 12,
+  "seed": 1337,
+  "profiles": {
+    "smoke": {
+      "strides": [
+        2,
+        1
+      ],
+      "goals": [
+        "open",
+        "place",
+        "close"
+      ]
+    },
+    "offline": {
+      "strides": [
+        6,
+        3,
+        2,
+        1
+      ],
+      "goals": [
+        "open",
+        "place",
+        "close"
+      ]
+    }
+  },
+  "target": {
+    "fps": [
+      1,
+      2
+    ],
+    "sample_frames": [
+      4,
+      8,
+      16
+    ],
+    "asr": "openai/whisper-tiny",
+    "clips": 10,
+    "encoder": "openai/clip-vit-base-patch32",
+    "execution": "simulation_only"
+  }
+}

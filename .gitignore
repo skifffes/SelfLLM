@@ -7,6 +7,10 @@ venv/
 .ipynb_checkpoints/
 
 # Env & secrets
+/details.md
+/stage_logs/
+/weights/
+*.part
 .env
 .env.*
 
@@ -41,3 +45,7 @@ runs/*
 Thumbs.db
 .idea/
 .vscode/
+
+# W03-W16 rebuildable lab artifacts (small curated summaries live in reports/)
+0[3-9]_*/outputs/
+1[0-6]_*/outputs/

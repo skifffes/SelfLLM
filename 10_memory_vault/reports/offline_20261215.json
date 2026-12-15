@@ -1,0 +1,32 @@
+{
+  "result": {
+    "no_memory": {
+      "correct": 10,
+      "rows_read": 0,
+      "sessions": 20
+    },
+    "history": {
+      "correct": 20,
+      "rows_read": 800,
+      "sessions": 20
+    },
+    "memory": {
+      "correct": 20,
+      "rows_read": 20,
+      "sessions": 20
+    }
+  },
+  "environment": {
+    "python": "3.13.12",
+    "platform": "Windows"
+  },
+  "elapsed_s": 0.036,
+  "config": {
+    "sessions": 20,
+    "seed": 1337,
+    "profile": "offline",
+    "implementation": "core_reference",
+    "budget_minutes": 120
+  },
+  "command": "python atlas.py 10 --reference --profile offline"
+}

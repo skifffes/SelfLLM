@@ -1,0 +1,36 @@
+{
+  "week": 15,
+  "seed": 1337,
+  "profiles": {
+    "smoke": {
+      "train": 64,
+      "test": 64,
+      "steps": 20,
+      "lr": 0.25,
+      "batch": 16,
+      "replay": 4
+    },
+    "offline": {
+      "train": 512,
+      "test": 512,
+      "steps": 200,
+      "lr": 0.25,
+      "batch": 32,
+      "replay": 8
+    }
+  },
+  "target": {
+    "model": "Qwen/Qwen3-0.6B",
+    "adapter": "LoRA",
+    "methods": [
+      "sequential",
+      "replay",
+      "external_memory"
+    ],
+    "measure": [
+      "A_before",
+      "A_after",
+      "B_after"
+    ]
+  }
+}

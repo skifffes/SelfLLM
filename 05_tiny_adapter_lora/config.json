@@ -1,0 +1,32 @@
+{
+  "week": 5,
+  "seed": 1337,
+  "profiles": {
+    "smoke": {
+      "train": 160,
+      "test": 64,
+      "rank": 2,
+      "alpha": 4,
+      "steps": 40,
+      "flip_every": 4
+    }
+  },
+  "target": {
+    "model": "Qwen/Qwen3-1.7B",
+    "method": "LoRA SFT",
+    "train": 1000,
+    "held_out": 100,
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.05,
+    "seq_length": 1024,
+    "micro_batch": 1,
+    "grad_accum": 8,
+    "epochs": 1,
+    "metrics": [
+      "accuracy",
+      "format_rate"
+    ],
+    "lr": 0.0002
+  }
+}

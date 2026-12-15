@@ -1,0 +1,26 @@
+{
+  "week": 10,
+  "seed": 1337,
+  "profiles": {
+    "smoke": {
+      "sessions": 4
+    },
+    "offline": {
+      "sessions": 20
+    }
+  },
+  "target": {
+    "backend": "SQLite",
+    "sessions": 20,
+    "policies": [
+      "no_memory",
+      "history",
+      "retrieval"
+    ],
+    "metrics": [
+      "accuracy",
+      "stale_recall",
+      "context_tokens"
+    ]
+  }
+}

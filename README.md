@@ -1,7 +1,9 @@
 # SelfLLM · LLM Atlas 16 周实践工程
 
 一套「读论文 → 写最小复现 → 做对照实验 → 写失败分析」的 16 周 LLM 全生命周期实践仓库。
-每周一个独立可运行的工程目录，全部必做部分以 **RTX 5060 8GB 本地可执行** 为目标；A40 仅作为授权且空闲时的选做资源。
+正式 GPU 实验固定使用单张 H100 80GB，RTX 4090 只作手动备用。CPU 离线实验、本机 5060 调试和正式结果分开保存。W01/W02 沿用原入口，W03–W16 在根目录统一运行。
+
+**[H100 实测与图表](reports/h100_baseline.md)** · [离线验证](reports/offline_20261215.md) · [单卡执行方案](H100_EXPERIMENTS.md) · [启动脚本](stage_h100.py)
 
 - 计划原文：[`LLM_Atlas_16周计划与论文目录对齐_V3.html`](./LLM_Atlas_16周计划与论文目录对齐_V3.html)（离线可开，含 137 篇文献目录与进度勾选）
 - 主线：数据 → 预训练 → 后训练 → 推理服务 → 感知与行动 → 反馈与改进
@@ -10,22 +12,22 @@
 
 | 周 | 目录 | 项目 | 阶段 | 主要产出 | 状态 |
 |---|---|---|---|---|---|
-| W01 | [`01_toy_bpe_data_audit`](./01_toy_bpe_data_audit) | Toy BPE + Data Audit | DATA · P0 | `tokenizer_demo.ipynb` + `data_audit.csv` + 数据卡 | 已实现 |
-| W02 | [`02_minigpt_char_lm`](./02_minigpt_char_lm) | MiniGPT 字符级 LM | PRETRAIN · P0 | 代码 + 张量形状说明 + loss 曲线 + 生成样例 | 待开始 |
-| W03 | [`03_micro_scaling_mixture`](./03_micro_scaling_mixture) | Micro Scaling + Mixture | PRETRAIN · P0 | 配置表 + loss/step/速度/显存曲线 + 1 页结论 | 待开始 |
-| W04 | [`04_mini_train_profiler`](./04_mini_train_profiler) | Mini Train Profiler | TRAIN · P0 | 实验脚本 + 结果 CSV + 两张图 + 内存预算表 | 待开始 |
-| W05 | [`05_tiny_adapter_lora`](./05_tiny_adapter_lora) | Tiny Adapter（0.6B LoRA + 数据消融） | POSTTRAIN · P0 | 训练配置/Adapter + held-out 测试表 + 失败分析 | 待开始 |
-| W06 | [`06_reasoning_arena`](./06_reasoning_arena) | Reasoning Arena | REASON · P0 | 评测 JSONL + Accuracy/Token/Latency 图 + 错误归因 | 待开始 |
-| W07 | [`07_verifier_arena`](./07_verifier_arena) | Verifier Arena | REASON · P0 | Verifier 单测 + pass@N 曲线 + 投机案例 | 待开始 |
-| W08 | [`08_context_serving_bench`](./08_context_serving_bench) | Context & Serving Bench | SERVE · P1 | 可复现 Benchmark + Latency/VRAM + 位置准确率图 | 待开始 |
-| W09 | [`09_paper_rag`](./09_paper_rag) | Paper RAG | RETRIEVE · P1 | 索引 + Retrieval/Answer 评测 + 引用样例 | 待开始 |
-| W10 | [`10_memory_vault`](./10_memory_vault) | Memory Vault | MEMORY · P1 | SQLite + memory CRUD + 20 题测试报告 | 待开始 |
-| W11 | [`11_mini_multimodal_desk`](./11_mini_multimodal_desk) | Mini Multimodal Desk | MULTIMODAL · P0 | 可运行 demo + 误差样例 + 耗时/显存记录 | 待开始 |
-| W12 | [`12_video_to_plan`](./12_video_to_plan) | Video-to-Plan | MULTIMODAL · P0 | 帧索引 + 时序检索 + 动作状态图 | 待开始 |
-| W13 | [`13_stateful_sandbox_agent`](./13_stateful_sandbox_agent) | Stateful Sandbox Agent | AGENT · P1 | Sandbox Agent + Trace + Retry/Resume 演示 + 20 题评测 | 待开始 |
-| W14 | [`14_injection_defense_lab`](./14_injection_defense_lab) | Injection Defense Lab | SECURITY · P1 | 攻防对照 JSONL + 权限矩阵 + 风险登记册 | 待开始 |
-| W15 | [`15_four_layer_update`](./15_four_layer_update) | Four-Layer Update | IMPROVE · P1 | continual-learning notebook + 4 层改进矩阵 + forgetting 曲线 | 待开始 |
-| W16 | [`16_mini_evolution_v2`](./16_mini_evolution_v2) | Mini Evolution v2 | IMPROVE · P0 | 版本化候选档案 + 评测脚本 + 3–5 页研究报告 | 待开始 |
+| W01 | [`01_toy_bpe_data_audit`](./01_toy_bpe_data_audit) | Toy BPE + Data Audit | DATA · P0 | `tokenizer_demo.ipynb` + `data_audit.csv` + 数据卡 | 原成果保留，29 项测试通过 |
+| W02 | [`02_minigpt_char_lm`](./02_minigpt_char_lm) | MiniGPT 字符级 LM | PRETRAIN · P0 | 代码 + 张量形状说明 + loss 曲线 + 生成样例 | 原实验保留，4 个测试脚本通过 |
+| W03 | [`03_micro_scaling_mixture`](./03_micro_scaling_mixture) | Micro Scaling + Mixture | PRETRAIN · P0 | 配置表 + loss/step/速度/显存曲线 + 1 页结论 | H100 三种子共 18 组 |
+| W04 | [`04_mini_train_profiler`](./04_mini_train_profiler) | Mini Train Profiler | TRAIN · P0 | 实验脚本 + 结果 CSV + 两张图 + 内存预算表 | H100 三种子共 15 组 |
+| W05 | [`05_tiny_adapter_lora`](./05_tiny_adapter_lora) | Tiny Adapter（1.7B LoRA + 数据消融） | POSTTRAIN · P0 | 训练配置/Adapter + held-out 测试表 + 失败分析 | 数据就绪，LoRA 待跑 |
+| W06 | [`06_reasoning_arena`](./06_reasoning_arena) | Reasoning Arena | REASON · P0 | 评测 JSONL + Accuracy/Token/Latency 图 + 错误归因 | 题集就绪，推理待跑 |
+| W07 | [`07_verifier_arena`](./07_verifier_arena) | Verifier Arena | REASON · P0 | Verifier 单测 + pass@N 曲线 + 投机案例 | 验证器通过，模型采样待跑 |
+| W08 | [`08_context_serving_bench`](./08_context_serving_bench) | Context & Serving Bench | SERVE · P1 | 可复现 Benchmark + Latency/VRAM + 位置准确率图 | 注意力核已测，整机服务待跑 |
+| W09 | [`09_paper_rag`](./09_paper_rag) | Paper RAG | RETRIEVE · P1 | 索引 + Retrieval/Answer 评测 + 引用样例 | 文本检索已测，模型评测待跑 |
+| W10 | [`10_memory_vault`](./10_memory_vault) | Memory Vault | MEMORY · P1 | SQLite + memory CRUD + 20 题测试报告 | 20 例离线通过 |
+| W11 | [`11_mini_multimodal_desk`](./11_mini_multimodal_desk) | Mini Multimodal Desk | MULTIMODAL · P0 | 可运行 demo + 误差样例 + 耗时/显存记录 | 向量自测通过，待素材 |
+| W12 | [`12_video_to_plan`](./12_video_to_plan) | Video-to-Plan | MULTIMODAL · P0 | 帧索引 + 时序检索 + 动作状态图 | 模拟时序已测，待素材 |
+| W13 | [`13_stateful_sandbox_agent`](./13_stateful_sandbox_agent) | Stateful Sandbox Agent | AGENT · P1 | Sandbox Agent + Trace + Retry/Resume 演示 + 20 题评测 | 20 例恢复通过 |
+| W14 | [`14_injection_defense_lab`](./14_injection_defense_lab) | Injection Defense Lab | SECURITY · P1 | 攻防对照 JSONL + 权限矩阵 + 风险登记册 | 40 例策略测试通过 |
+| W15 | [`15_four_layer_update`](./15_four_layer_update) | Four-Layer Update | IMPROVE · P1 | continual-learning notebook + 4 层改进矩阵 + forgetting 曲线 | 双任务回放已测 |
+| W16 | [`16_mini_evolution_v2`](./16_mini_evolution_v2) | Mini Evolution v2 | IMPROVE · P0 | 版本化候选档案 + 评测脚本 + 3–5 页研究报告 | 开发集已测，终测保留 |
 
 ## 每周任务速查
 
@@ -33,10 +35,10 @@
 |---|---|---|---|
 | 01 | 理解 BPE/SentencePiece、去重、数据质量与评测污染 | 小 BPE 对照四种切分；Exact/MinHash 近重复；清洗前后重复率/污染率 | 长度分布准确；给定重复/泄漏样本能检出 |
 | 02 | Decoder-only、Causal Mask、LayerNorm、自回归训练 | 手写 Embedding/Attention/MLP/LN/残差；无位置编码与去 Mask 对照 | 能现场解释 Q/K/V、Mask、残差与 train/eval 差异 |
-| 03 | ICL 与 Scaling，数据规模与模型规模的选择 | 0.5M/1.5M/3M 三配置；两种语料配比；固定切分与种子 | 区分「小模型观察」与「正式 Scaling Law」 |
+| 03 | ICL 与 Scaling，数据规模与模型规模的选择 | 约 8M/25M/50M 三配置；两种语料配比；固定切分与种子 | 区分「小模型观察」与「正式 Scaling Law」 |
 | 04 | Adam、混合精度、Checkpointing、ZeRO/并行原理 | FP32 vs BF16/FP16、Checkpointing on/off，记录显存与 step/s | 有真实显存记录与公平对照，不支持时明确标注 |
-| 05 | 数据质量、SFT、偏好优化与训练失败信号 | 100–200 条短任务，含低质量对照组；Qwen3-0.6B 短序列 LoRA | 固定测试集比较，不靠聊天样例证明变强 |
-| 06 | CoT、Self-Consistency、ToT、PRM | 30 题三难度；Direct/CoT/3-sample SC；固定预算 | 同题同模型，长输出不等于正确推理 |
+| 05 | 数据质量、SFT、偏好优化与训练失败信号 | 1,000 条短任务与污染对照，Qwen3-1.7B LoRA | 固定测试集比较，不靠聊天样例证明变强 |
+| 06 | CoT、Self-Consistency、ToT、PRM | 60 题三难度；Direct/CoT/3-sample SC；固定预算 | 同题同模型，长输出不等于正确推理 |
 | 07 | RLVR/GRPO 与评价器，识别验证泄漏与奖励投机 | 40 题确定性校验；N=1/3/5 Best-of-N；5 个边缘测试 | 报告误判率与独立测试集 |
 | 08 | 有效上下文、量化、KV Cache、Prefill/Decode | 256→2048 tokens 的 TTFT 与 decode tok/s；事实放头/中/尾 | 写明 warmup、后端、量化格式、并发数 |
 | 09 | BM25/向量检索/Rerank/证据引用 | 30–60 篇摘要建索引；BM25 vs 小 Embedding；混合或轻量 rerank | 有 Gold evidence、Recall@K、来源归属 |
@@ -49,6 +51,41 @@
 | 16 | 把数据→模型→检索→Agent→反馈串成可评估系统 | 30 开发 + 30 隔离测试；≥5 种候选配置；只测一次独立测试 | 有隔离测试集、可复现命令、回滚与安全边界 |
 
 完整的目标、精读论文、资源与 stretch 项见计划 HTML 的「16 周学习计划」与「文献对照目录」两节。
+
+## 从这里开始
+
+第二、三周共用一份 [MiniGPT](02_minigpt_char_lm/src/model.py)。W02 保留原训练、SFT、消融与已有曲线。W03 只补固定 token 预算下的规模和语料配比，W04 复用同一模型测性能。旧的 E1/E2/E3 是实验编号，[与周次的关系见说明](02_minigpt_char_lm/docs/naming.md)。
+
+```bash
+# 在根目录运行。W03/W04/W05/W08 和整套单测需要 PyTorch，本机可用 conda activate pytorch_env
+python atlas.py 3 --plan
+python prepare_tasks.py
+python check_labs.py --offline
+python tests/test_atlas.py -v
+
+# 用第十周示范，先跑标答，再填 10_memory_vault/src/core.py
+python atlas.py 10 --reference --profile offline
+python 10_memory_vault/tests/test_w10_core.py -v
+python atlas.py 10 --profile offline
+```
+
+- 每周的 `src/core.py` 留给你写，`src/core_reference.py` 是标答，`src/experiment.py` 负责实验。新练习默认不会自动用标答兜底。学生测试在抛出 NotImplementedError 时跳过。
+- `config.json` 的 profiles 是已实现档位。smoke 是小输入自检，offline 是 CPU 实验，local 是历史本机调试，h100 和 4090 显式指定正式设备。target 标明完整目标，未实现或未验证的部分见周 README。
+- 每周输出在 `outputs/<档位>_core[_reference]/`。保留生效参数、环境与指标，原始输出不入库。运行检查用独立进程，避免各周同名 core 模块互相干扰。
+- `python prepare_tasks.py` 生成 W05–W07 数据到各周 data/generated，含校验摘要。生成内容固定，重跑会覆盖这些生成文件。
+- W01、W02 在各自目录按原说明运行。正式配置以各周 config.json 与 H100 执行方案为准。
+
+## 单卡实验
+
+在单独的服务器项目目录中放置代码与独立环境。将 W01 的 data/corpus/train.jsonl 和 data/fixtures/manifest.csv 保留在对应位置。用 nvidia-smi 确认空闲卡后，在启动前设置 CUDA_VISIBLE_DEVICES，只暴露一张已获授权的 H100。
+
+```bash
+python stage_h100.py                 # 仅预览
+python stage_h100.py --execute       # W03 / W04 / W08 串行运行
+python summarize_h100.py             # 生成基础实验表格和图
+```
+
+[执行方案](H100_EXPERIMENTS.md) 说明了扩展对照、Qwen 本地权重、预算和故障处理。各周脚本也可独立运行。备用 4090 入口仍为 `stage_4090.py`，不会自动切换设备或减小模型。
 
 ## 环境
 
@@ -87,10 +124,11 @@ export HTTPS_PROXY=http://127.0.0.1:7897 HTTP_PROXY=http://127.0.0.1:7897
 | 级别 | 资源 | 约定 |
 |---|---|---|
 | LEVEL 00 | CPU / 小模型 | 0.3M–5M MiniGPT、BM25、SQLite/FTS5、规则 Verifier |
-| LEVEL 01 | RTX 5060 8GB（默认） | 0.6B–1.7B Qwen3，量化优先 4-bit，上下文先 1K–4K |
-| LEVEL 02 | 单张 A40 48GB（严格选做） | 仅在与同事确认空闲后短时使用，目标显存 ≤16GB，可中断可恢复 |
+| LEVEL 01 | RTX 5060 8GB（仅显式调试） | 0.6B–1.7B Qwen3，量化优先 4-bit，上下文先 1K–4K |
+| LEVEL 02 | 单张 RTX 4090 24GB（备用） | 手动指定，分配上限 21 GiB，保留 3 GiB |
+| LEVEL 03 | 单张 H100 80GB（首选） | BF16 优先，分配上限 70 GiB，保留 8 GiB |
 
-共享资源保护：每次先看 `nvidia-smi`、确认使用许可与空闲显存；不抢占具身实验、不开多卡训练、不默认占满单卡 48GB。显存与性能受驱动、精度、CUDA/PyTorch 版本影响，以上均为保守预算，非保证值。
+设备繁忙时停止。多卡服务器上只使用选定的一张卡。连接文件与模型权重留在本地或个人实验目录，提交时仅包含可复现脚本和脱敏指标。
 
 ## 每周交付节奏
 
@@ -116,7 +154,7 @@ export HTTPS_PROXY=http://127.0.0.1:7897 HTTP_PROXY=http://127.0.0.1:7897
 
 - 目录名与代码、变量、文件名统一使用英文与下划线；中文仅出现在笔记与文档正文。
 - 数据、模型权重、checkpoint 与 `outputs/` 产物不入库（见 `.gitignore`）。
-- 每个周目录自带 `README.md` 描述任务、命令与验收清单；空目录以 `.gitkeep` 占位。
+- 每个周目录自带 `README.md` 描述任务、命令与验收清单。
 - 提交信息用 `w03: add compare-script` 形式标注所属周次。
 
 ## 参考资源

@@ -1,0 +1,39 @@
+{
+  "week": 16,
+  "seed": 1337,
+  "profiles": {
+    "smoke": {
+      "dev": 3,
+      "query_limits": [
+        1,
+        2
+      ],
+      "budget": 6
+    },
+    "offline": {
+      "dev": 30,
+      "query_limits": [
+        1,
+        2,
+        3,
+        4,
+        6
+      ],
+      "budget": 120
+    }
+  },
+  "target": {
+    "dev": 30,
+    "held_out": 30,
+    "dev_ids": "P061-P090",
+    "reserved_ids": "P091-P120",
+    "final_evaluations": 1,
+    "max_rounds": 3,
+    "allowed": [
+      "prompt",
+      "retrieval_threshold",
+      "steps",
+      "score_weights"
+    ]
+  }
+}

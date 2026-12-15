@@ -1,0 +1,34 @@
+{
+  "result": {
+    "bm25": {
+      "recall_at_k": 1.0,
+      "year_accuracy": 1.0,
+      "citation_accuracy": 1.0
+    },
+    "term_cosine": {
+      "recall_at_k": 1.0,
+      "year_accuracy": 0.9666666666666667,
+      "citation_accuracy": 0.9666666666666667
+    },
+    "rrf": {
+      "recall_at_k": 1.0,
+      "year_accuracy": 1.0,
+      "citation_accuracy": 1.0
+    }
+  },
+  "environment": {
+    "python": "3.13.12",
+    "platform": "Windows"
+  },
+  "elapsed_s": 0.0355,
+  "config": {
+    "documents": 60,
+    "questions": 30,
+    "k": 3,
+    "seed": 1337,
+    "profile": "offline",
+    "implementation": "core_reference",
+    "budget_minutes": 120
+  },
+  "command": "python atlas.py 9 --reference --profile offline"
+}

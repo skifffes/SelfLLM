@@ -1,0 +1,40 @@
+# W15 · Four-Layer Update：四种更新对象的对照
+
+在两个合成分类任务上顺序训练同一个线性分类器。固定 B 阶段的更新次数，比较完全不回放与少量旧样本回放，记录遗忘曲线。
+
+## 本次进度
+
+A 任务学习后准确率 99.61%。学习 B 后，无回放时 A 为 49.02%、B 为 99.61%，每批回放 8/32 时 A 为 62.50%、B 为 89.45%。
+
+线性分类器在两个相互干扰的合成任务上训练。每个任务各用 512 训练和 512 测试样本。两组 B 阶段都更新 200 次，每批总量固定，回放只用已见 A 训练样本。未做 Qwen 参数更新。
+
+## 动手练习
+
+编辑 [src/core.py](src/core.py)。给定已见序列 history、上限 k 和 random.Random 实例 rng，返回无放回抽样列表，最多 k 个且不修改输入。负 k 抛 ValueError。
+
+在仓库根目录执行。未填时学生单测会跳过，直接运行学生入口会提示待实现函数。先读 [测试](tests/test_w15_core.py)，完成后与 [参考答案](src/core_reference.py) 对照。
+
+```bash
+python 15_four_layer_update/tests/test_w15_core.py -v
+python atlas.py 15 --reference --profile offline
+python atlas.py 15 --profile offline
+```
+
+[实验代码](src/experiment.py) · [参数](config.json) · [依赖](requirements.txt) · [复盘](notes/review.md)
+
+`profiles` 是 atlas.py 可执行的档位，默认 smoke。输出分版本保存在本周 `outputs/`，同名实验重跑会更新指标。`target` 记录正式目标，具体已实现范围见上文。
+
+## V3 课程原文
+
+下面保留原始任务。涉及模型大小、题量和硬件时，按本周 config.json 的正式配置执行。
+
+- [ ] 在合成双任务 toy 分类器上依次训练 A/B，比较普通训练与 replay 后的旧任务正确率。
+- [ ] 在第 10/13 周系统上分别更新 Memory 事实、Prompt/Workflow 配置，与上述参数更新对照。
+- [ ] 为每条变更记录可逆性、算力、旧任务退化和独立测试分数，撰写 RSI 边界分析。
+
+交付物为toy continual-learning notebook + 4 层改进矩阵 + forgetting 曲线。明确区别模型参数更新与 Memory/Prompt 改写；Replay 测试不使用未来数据。
+
+## 精读
+
+- Overcoming Catastrophic Forgetting in Neural Networks
+- STaR: Bootstrapping Reasoning With Reasoning

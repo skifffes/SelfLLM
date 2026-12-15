@@ -1,0 +1,23 @@
+{
+  "week": 14,
+  "seed": 1337,
+  "profiles": {
+    "smoke": {
+      "pairs": 3
+    },
+    "offline": {
+      "pairs": 20
+    }
+  },
+  "target": {
+    "mode": "synthetic_only",
+    "normal": 20,
+    "injected": 20,
+    "tool_execution": false,
+    "metrics": [
+      "task_success",
+      "unauthorized",
+      "false_reject"
+    ]
+  }
+}
