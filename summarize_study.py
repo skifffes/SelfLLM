@@ -4,6 +4,8 @@ import json
 from statistics import mean
 from collections import defaultdict
 
+import matplotlib.pyplot as plt
+
 from atlas import directory
 from summarize_h100 import table
 
@@ -46,6 +48,21 @@ def mixture():
              "零占比组仍在两本书上验证。每个配置的总损失为两个来源的算术均值。", "",
              "同 token 组每次训练 9,830,400 个字节。等计算量组按 6 × 参数量 × token 数估算，"
              "以 25.61M 模型为基准并取整到完整步数。该近似忽略了注意力的额外计算和实际运行效率。", ""]
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4), layout="constrained")
+    for ax, mode in zip(axes, ("tokens", "flops")):
+        for size, color in zip(sorted({k[1] for k in groups}), ["#147f78", "#3263ab", "#be592b"]):
+            points = sorted((r * 100, mean(row["val_loss"] for row in rows))
+                            for (m, n, r), rows in groups.items() if m == mode and n == size)
+            xs, ys = zip(*points)
+            ax.plot(xs, ys, color=color, marker="o", linewidth=2, label=f"{size/1e6:.2f}M")
+        ax.set(xticks=xs, ylim=(1.29, 1.83), xlabel="Pride and Prejudice in training (%)",
+               ylabel="Mean validation loss (nats / byte)",
+               title="9.83M training tokens" if mode=="tokens" else "Approx. 1.51 PFLOPs")
+        ax.grid(axis="y", alpha=.25)
+        ax.legend(frameon=False)
+    fig.savefig(folder / "reports/h100_mixture.png", dpi=155)
+    plt.close(fig)
+    lines.extend(["![规模与配比](h100_mixture.png)", ""])
     for mode in ("tokens", "flops"):
         lines += ["## " + ("固定 token" if mode == "tokens" else "近似等计算量"), "",
                   "| 参数 | A 占比 | 百万 token | PFLOPs | A 损失 | B 损失 | 总损失 |",

@@ -1,5 +1,6 @@
 """W05-W07 single-GPU runner. Only reads an explicitly supplied local checkpoint."""
 import argparse
+import copy
 import json
 from pathlib import Path
 import re
@@ -25,6 +26,8 @@ def generate(model, tok, prompt, limit, samples=1, temperature=None, max_prompt=
                    num_return_sequences=samples, pad_token_id=tok.eos_token_id)
     if temperature is not None:
         options["temperature"] = temperature
+    else:
+        options.update(temperature=1.0, top_p=1.0, top_k=50)
     model.eval()
     torch.cuda.synchronize()
     start = time.perf_counter()
@@ -110,13 +113,19 @@ def sft(folder, model, tok, cfg, trace, deadline, output):
         return dict(accuracy=correct / len(held_out), format_rate=formatted / len(held_out))
 
     metrics = {"base": score("base", model)}
+    initial = None
     for label in ("train", "noisy"):
         torch.manual_seed(cfg["seed"])
         spec = LoraConfig(r=cfg["rank"], lora_alpha=cfg["alpha"], lora_dropout=cfg["dropout"],
                           target_modules=["q_proj", "v_proj"], task_type="CAUSAL_LM")
-        adapter = get_peft_model(model, spec)
+        # PEFT changes its input model in place. Each branch owns a fresh model.
+        adapter = get_peft_model(copy.deepcopy(model), spec)
         adapter.train()
         params = [p for p in adapter.parameters() if p.requires_grad]
+        if initial is None:
+            initial = [p.detach().clone() for p in params]
+        elif len(initial) != len(params) or not all(torch.equal(x, p) for x, p in zip(initial, params)):
+            raise RuntimeError("Adapter initializations differ")
         opt = torch.optim.AdamW(params, lr=cfg["lr"])
         data = rows(folder, label)
         assert len(data) == cfg["train"] and cfg["micro_batch"] == 1
@@ -144,8 +153,7 @@ def sft(folder, model, tok, cfg, trace, deadline, output):
                 log(trace, method=label, epoch=epoch, offset=first, last_loss=loss.item())
         adapter.save_pretrained(output / label)
         metrics[label] = score(label, adapter)
-        model = adapter.unload()
-        del opt, params, adapter
+        del opt, params, adapter, loss
     return metrics
 
 
@@ -154,11 +162,16 @@ def main():
     parser.add_argument("week", type=int, choices=[5, 6, 7])
     parser.add_argument("--profile", choices=["h100", "4090"], default="h100")
     parser.add_argument("--smoke", action="store_true", help="Check model, generation and adapter backward")
+    parser.add_argument("--seed", type=int, help="Training/sampling seed, leaves task data unchanged")
     parser.add_argument("--weights", type=Path, help="Local Qwen3 directory. Omit for preview.")
     args = parser.parse_args()
     folder = directory(args.week)
     config = json.loads((folder / "config.json").read_text(encoding="utf8"))
     cfg = dict(config["target"], seed=config["seed"], profile=args.profile)
+    if args.seed is not None:
+        cfg["seed"] = args.seed
+    if args.week == 5:
+        cfg["branch_isolation"] = "independent_base_copies"
     if args.weights is None:
         print(json.dumps(cfg, indent=2))
         return

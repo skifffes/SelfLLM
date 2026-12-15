@@ -52,10 +52,12 @@ python continue_h100.py --weights-root /path/to/weights
 python finish_h100.py --weights-root /path/to/weights --execute
 ```
 
-按顺序进行 [可验证奖励对照](07_verifier_arena/README.md)、[论文检索与生成](09_paper_rag/README.md)、[双任务 LoRA](15_four_layer_update/README.md) 和 [HF 单卡推理](08_context_serving_bench/README.md)。最后一项逐个长度比较 eager、SDPA 的缓存开关，写入逐条延迟和准确率记录。各项先短测，子进程独立退出后才会开始下一项。
+先复核 W05 适配器分支隔离、改写提示与 W06 三种子结果，随后按顺序进行 [可验证奖励对照](07_verifier_arena/README.md)、[论文检索与生成](09_paper_rag/README.md)、[双任务 LoRA](15_four_layer_update/README.md) 和 [HF 单卡推理](08_context_serving_bench/README.md)。最后一项逐个长度比较 eager、SDPA 的缓存开关，写入逐条延迟和准确率记录。各项先短测，子进程独立退出后才会开始下一项。
 
 ## 预算与输出
 
 基础与扩展队列共享从基础队列开始算起的 270 分钟上限，单个训练子进程最多 120 分钟。超时或错误会停止相应队列。服务器运行可用系统 timeout 包裹队列作外层保护。程序不会预约、释放或关闭服务器。每次启动前重新检查显卡，资源不足时保留日志并停下。
 
 已完成组的指标保存在各周 `outputs/`，控制台记录和阶段状态位于 `stage_logs/`。中断后从未完成的组重新开始，不支持恢复一半的优化器状态。保留完整输出在个人目录，仓库只提交去除私人路径后的配置、指标和图表。
+
+在包含已完成输出的项目目录中执行 `python summarize_study.py` 汇总 W03/W04 扩展结果。执行 `python summarize_qwen.py` 汇总已完成的模型级指标，W05 只取独立基座复跑。

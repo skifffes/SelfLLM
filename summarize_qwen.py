@@ -1,0 +1,164 @@
+"""Publish aggregate metrics only. Run after copying model outputs into each week's outputs/."""
+from collections import defaultdict
+import csv
+import json
+from statistics import mean
+
+from atlas import directory, dump, load
+from qwen_tasks import rows
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf8"))
+
+
+def completed(week, pattern):
+    return sorted(directory(week).glob("outputs/qwen_h100/" + pattern + "/metrics.json"))
+
+
+def save(week, name, items):
+    report = directory(week) / "reports" / name
+    report.parent.mkdir(exist_ok=True)
+    with report.open("w", newline="", encoding="utf8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(items[0]), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(items)
+    print(week, name, len(items))
+
+
+def posttraining():
+    for week in (5, 6):
+        matches = completed(week, "20*")
+        chosen = {}
+        for path in matches:
+            cfg = read(path.parent / "config.json")
+            if week == 5 and not cfg.get("branch_isolation"):
+                continue
+            chosen[cfg["seed"]] = path
+        if not chosen:
+            continue
+        folder = directory(week)
+        report = folder / "reports"
+        report.mkdir(exist_ok=True)
+        dump(report / "h100_metrics.json", {s: read(p) for s, p in chosen.items()})
+        if week == 5:
+            gold = {r["id"]: json.loads(r["answer"]) for r in rows(folder, "held_out")}
+            summary, loss = [], []
+            for seed, path in chosen.items():
+                groups = defaultdict(list)
+                for line in (path.parent / "trace.jsonl").read_text(encoding="utf8").splitlines():
+                    record = json.loads(line)
+                    if "text" not in record:
+                        loss.append(dict(seed=seed, **record))
+                        continue
+                    try:
+                        pred = json.loads(record["text"])
+                    except ValueError:
+                        pred = None
+                    answer = gold[record["id"]]
+                    valid = isinstance(pred, dict) and list(pred) == ["id"] and isinstance(pred["id"], str)
+                    groups[record["method"]].append(dict(id=record["id"], valid=valid, exact=pred==answer,
+                                                    zero=answer["id"].startswith("0"), latency=record["latency_s"]))
+                for method, samples in groups.items():
+                    assert len({r["id"] for r in samples}) == len(samples) == 100
+                    summary.append(dict(seed=seed, method=method, n=len(samples),
+                                        valid=sum(r["valid"] for r in samples),
+                                        correct=sum(r["exact"] for r in samples),
+                                        leading_zero=sum(r["zero"] for r in samples),
+                                        leading_zero_correct=sum(r["zero"] and r["exact"] for r in samples),
+                                        mean_s=round(mean(r["latency"] for r in samples), 4)))
+            save(week, "h100_sft.csv", summary)
+            save(week, "h100_loss.csv", loss)
+            extra = []
+            for path in completed(5, "transfer_*"):
+                if "smoke" not in path.parent.name:
+                    seed = read(path.parent / "config.json")["seed"]
+                    extra.extend(dict(seed=seed, **x) for x in read(path)["result"])
+            if extra:
+                save(week, "h100_transfer.csv", extra)
+        else:
+            gold = {r["id"]: int(r["answer"]) for r in rows(folder, "answers")}
+            levels = {r["id"]: r["level"] for r in rows(folder, "prompts")}
+            numeric = load(folder / "src/audit_formats.py").numeric
+            vote = load(folder / "src/core_reference.py").vote
+            results = []
+            for seed, path in chosen.items():
+                for line in (path.parent / "trace.jsonl").read_text(encoding="utf8").splitlines():
+                    r = json.loads(line)
+                    cap = 384 // len(r["texts"])
+                    diag = vote([numeric(t, n, cap) for t, n in zip(r["texts"], r["tokens"])])
+                    results.append(dict(seed=seed, method=r["method"], id=r["id"], level=levels[r["id"]],
+                                        prediction=r["prediction"], expected=gold[r["id"]],
+                                        correct=r["prediction"]==gold[r["id"]], valid=r["prediction"] is not None,
+                                        diagnostic=diag, diagnostic_correct=diag==gold[r["id"]],
+                                        capped=sum(n>=cap for n in r["tokens"]),
+                                        tokens=sum(r["tokens"]), seconds=round(r["latency_s"], 4)))
+            assert len(results) == len(chosen)*180
+            assert len({(r["seed"], r["method"], r["id"]) for r in results}) == len(results)
+            save(week, "h100_reasoning.csv", results)
+            stats = []
+            for method in ("direct", "cot", "sc"):
+                for level in (0, 1, 2, "all"):
+                    samples = [r for r in results if r["method"]==method and level in ("all",r["level"])]
+                    stats.append(dict(method=method, level=level, n=len(samples),
+                                      correct=sum(r["correct"] for r in samples),
+                                      unparsed=sum(not r["valid"] for r in samples),
+                                      diagnostic_correct=sum(r["diagnostic_correct"] for r in samples),
+                                      capped_samples=sum(r["capped"] for r in samples),
+                                      mean_tokens=round(mean(r["tokens"] for r in samples),2),
+                                      mean_s=round(mean(r["seconds"] for r in samples),3)))
+            save(week, "h100_by_level.csv", stats)
+
+
+def reward():
+    results = []
+    for path in completed(7, "*_[0-9]*"):
+        if "smoke" in path.parent.name or path.parent.name.startswith("20"):
+            continue
+        cfg = read(path.parent / "config.json")
+        row = read(path)["result"]
+        stats = dict(seed=cfg["seed"], objective=cfg["objective"], groups=row["groups"], updates=row["updates"])
+        for phase in ("before", "after"):
+            stats.update({f"{phase}_{k}": v for k, v in row[phase].items()})
+        results.append(stats)
+    if len(results) == 6:
+        save(7, "h100_reward.csv", results)
+
+
+def context():
+    measurements = []
+    for path in completed(8, "*"):
+        if "smoke" in path.parent.name:
+            continue
+        config = read(path.parent / "config.json")
+        for row in read(path)["result"]:
+            assert row["samples"] == 30
+            measurements.append(dict(backend=config["backend"], **row))
+    if measurements:
+        save(8, "h100_serving.csv", sorted(measurements, key=lambda r: (r["length"],r["backend"],r["cache"])))
+    for path in completed(9, "notes"):
+        meta = read(path)
+        assert meta["queries"] == 30
+        save(9, "h100_rag.csv", [dict(method=k, **v) for k, v in meta["result"].items()])
+
+
+def continual():
+    measurements, curves = [], []
+    for path in completed(15, "seed_*"):
+        seed = read(path.parent / "config.json")["seed"]
+        result = read(path)["result"]
+        for phase, r in result.items():
+            measurements.append(dict(seed=seed, phase=phase, a=r["a"], b=r["b"],
+                                     forgetting=r.get("forgetting","")))
+        for line in (path.parent / "trace.jsonl").read_text(encoding="utf8").splitlines():
+            curves.append(dict(seed=seed, **json.loads(line)))
+    if len(measurements) == 12:
+        save(15, "h100_continual.csv", measurements)
+        save(15, "h100_forgetting.csv", curves)
+
+
+if __name__ == "__main__":
+    posttraining()
+    reward()
+    context()
+    continual()

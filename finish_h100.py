@@ -13,6 +13,15 @@ from continue_h100 import run
 def jobs(weights):
     small = str(weights / "Qwen3-0.6B")
     medium = str(weights / "Qwen3-1.7B")
+    for week, seeds in [(5, (1337, 2026, 3407)), (6, (2026, 3407))]:
+        for seed in seeds:
+            yield f"w{week:02}_repeat_{seed}", ["qwen_tasks.py", str(week), "--weights", medium,
+                                               "--profile", "h100", "--seed", str(seed)], 60
+    for seed in (1337, 2026, 3407):
+        command = ["robust_sft.py", "--weights", medium, "--seed", str(seed)]
+        if seed == 1337:
+            yield "w05_transfer_check", [*command, "--smoke"], 10
+        yield f"w05_transfer_{seed}", command, 45
     for seed in (1337, 2026, 3407):
         for objective in ("exact", "format"):
             cmd = ["reward_qwen.py", "--weights", small, "--objective", objective, "--seed", str(seed)]

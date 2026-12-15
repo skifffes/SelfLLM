@@ -9,6 +9,7 @@ from continual_qwen import data
 from rag_qwen import context_for, dataset, parse
 from serve_qwen import prompt_ids, summary
 from study_h100 import plan
+from robust_sft import prompts
 
 
 class MockTokenizer:
@@ -45,6 +46,22 @@ class Design(unittest.TestCase):
                 self.assertFalse(match(100, 2, wrong))
         finally:
             sys.path.pop(0)
+
+    def test_numeric_diagnostic(self):
+        parse_number = load(directory(6) / "src/audit_formats.py").numeric
+        for text in ["**-2**", "1 - 3 = -2", "答案：-2", r"$$ \boxed{-2} $$"]:
+            self.assertEqual(parse_number(text, 20, 128), -2)
+        for text in ["maybe 2", "2.5", "1 or 2"]:
+            self.assertIsNone(parse_number(text, 20, 128))
+        self.assertIsNone(parse_number("1+1 = 2", 128, 128))
+
+    def test_prompt_variants(self):
+        cases = list(prompts([{"id": 1, "answer": '{"id": "0012"}'}]))
+        self.assertEqual(len(cases), 3)
+        for _, kind, prompt, value, other in cases:
+            self.assertIn("0012", prompt)
+            self.assertEqual(other in prompt, kind != "rephrase")
+            self.assertNotEqual(value, other)
 
     def test_prompts(self):
         tok = MockTokenizer()
