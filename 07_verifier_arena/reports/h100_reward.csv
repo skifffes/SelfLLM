@@ -1,0 +1,7 @@
+seed,objective,groups,updates,before_correct,before_formatted,before_count,before_mean_tokens,after_correct,after_formatted,after_count,after_mean_tokens
+1337,exact,100,9,2,3,40,11.875,5,8,40,10.8
+2026,exact,100,12,2,3,40,11.875,5,9,40,10.6
+3407,exact,100,17,2,3,40,11.875,5,11,40,10.2
+1337,format,100,34,2,3,40,11.875,6,40,40,3.95
+2026,format,100,26,2,3,40,11.875,6,34,40,5.3
+3407,format,100,34,2,3,40,11.875,10,40,40,3.95

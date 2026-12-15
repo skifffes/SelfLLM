@@ -91,7 +91,7 @@ def evaluate(week, folder, model, tok, cfg, trace, deadline):
     return metrics
 
 
-def sft(folder, model, tok, cfg, trace, deadline, output):
+def sft(folder, model, tok, cfg, trace, deadline, output, training_sets=None):
     import torch
     from peft import LoraConfig, get_peft_model
 
@@ -112,9 +112,12 @@ def sft(folder, model, tok, cfg, trace, deadline, output):
             log(trace, method=label, id=example["id"], text=texts[0], latency_s=seconds)
         return dict(accuracy=correct / len(held_out), format_rate=formatted / len(held_out))
 
-    metrics = {"base": score("base", model)}
+    sweep = training_sets is not None
+    if training_sets is None:
+        training_sets = {name: rows(folder, name) for name in ("train", "noisy")}
+    metrics = {} if sweep else {"base": score("base", model)}
     initial = None
-    for label in ("train", "noisy"):
+    for label, data in training_sets.items():
         torch.manual_seed(cfg["seed"])
         spec = LoraConfig(r=cfg["rank"], lora_alpha=cfg["alpha"], lora_dropout=cfg["dropout"],
                           target_modules=["q_proj", "v_proj"], task_type="CAUSAL_LM")
@@ -127,7 +130,6 @@ def sft(folder, model, tok, cfg, trace, deadline, output):
         elif len(initial) != len(params) or not all(torch.equal(x, p) for x, p in zip(initial, params)):
             raise RuntimeError("Adapter initializations differ")
         opt = torch.optim.AdamW(params, lr=cfg["lr"])
-        data = rows(folder, label)
         assert len(data) == cfg["train"] and cfg["micro_batch"] == 1
         accum = cfg["grad_accum"]
         for epoch in range(cfg["epochs"]):
@@ -151,8 +153,12 @@ def sft(folder, model, tok, cfg, trace, deadline, output):
                 torch.nn.utils.clip_grad_norm_(params, 1., error_if_nonfinite=True)
                 opt.step()
                 log(trace, method=label, epoch=epoch, offset=first, last_loss=loss.item())
-        adapter.save_pretrained(output / label)
+        if not sweep:
+            adapter.save_pretrained(output / label)
         metrics[label] = score(label, adapter)
+        if sweep:
+            dump(output / "partial.json", metrics)
+            print(label, metrics[label], flush=True)
         del opt, params, adapter, loss
     return metrics
 

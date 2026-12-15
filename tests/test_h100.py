@@ -10,6 +10,10 @@ from rag_qwen import context_for, dataset, parse
 from serve_qwen import prompt_ids, summary
 from study_h100 import plan
 from robust_sft import prompts
+from rag_context import arrange
+from sc_budget import prefixes
+from noise_sweep import datasets
+from qwen_tasks import rows
 
 
 class MockTokenizer:
@@ -46,6 +50,30 @@ class Design(unittest.TestCase):
                 self.assertFalse(match(100, 2, wrong))
         finally:
             sys.path.pop(0)
+
+    def test_balanced_prompts(self):
+        records = [[10,11], [12,13], [14,15]]
+        for pos, off in [("head", 0), ("middle", 4), ("tail", 8)]:
+            tokens, offset = arrange(records, 1, [1,2,3,4], 10, pos)
+            self.assertEqual(len(tokens), 10)
+            self.assertEqual(offset, off)
+            self.assertEqual(tokens[offset:offset+2], [12,13])
+            self.assertCountEqual(tokens, [10,11,12,13,14,15,1,2,3,4])
+
+    def test_paired_caps(self):
+        self.assertEqual(list(prefixes([5,6,1,1],1,tuple,(2,5))),
+                         [(2,(5,6),2),(5,(5,6,1),3)])
+
+    def test_noise(self):
+        folder = directory(5)
+        clean = rows(folder, "train")
+        groups = datasets(clean, rows(folder, "noisy"), 1337)
+        self.assertEqual(len(groups), 9)
+        for n in (30, 50, 70, 90):
+            def changed(arm):
+                return {i for i, r in enumerate(groups[f"{arm}_{n}"]) if r != clean[i]}
+            self.assertEqual(changed("constant"), changed("mismatch"))
+            self.assertEqual(len(changed("constant")), n*10)
 
     def test_numeric_diagnostic(self):
         parse_number = load(directory(6) / "src/audit_formats.py").numeric

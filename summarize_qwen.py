@@ -142,6 +142,20 @@ def context():
         save(9, "h100_rag.csv", [dict(method=k, **v) for k, v in meta["result"].items()])
 
 
+def diagnostics():
+    for week, name, file in [(6, "budget", "h100_caps.csv"), (9, "length", "h100_length.csv")]:
+        for path in completed(week, name):
+            save(week, file, read(path)["result"])
+    metrics = []
+    for path in completed(5, "noise_*"):
+        seed = read(path.parent / "config.json")["seed"]
+        for name, values in read(path)["result"].items():
+            kind, percent = name.split("_")
+            metrics.append(dict(seed=seed, kind=kind, percent=percent, **values))
+    if metrics:
+        save(5, "h100_noise.csv", metrics)
+
+
 def continual():
     measurements, curves = [], []
     for path in completed(15, "seed_*"):
@@ -162,3 +176,4 @@ if __name__ == "__main__":
     reward()
     context()
     continual()
+    diagnostics()

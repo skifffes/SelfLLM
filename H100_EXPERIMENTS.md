@@ -33,8 +33,8 @@ Qwen 采用本地 safetensors 权重。每个目录包含对应配置、分词�
 
 | 周 | 模型 | 版本 |
 |---|---|---|
-| W05 / W06 | Qwen/Qwen3-1.7B | `70d244cc86ccca08cf5af4e1e306ecf908b1ad5e` |
-| W07 | Qwen/Qwen3-0.6B | `c1899de289a04d12100db370d81485cdf75e47ca` |
+| W05 / W06 / W08 / W09 | Qwen/Qwen3-1.7B | `70d244cc86ccca08cf5af4e1e306ecf908b1ad5e` |
+| W07 / W15 | Qwen/Qwen3-0.6B | `c1899de289a04d12100db370d81485cdf75e47ca` |
 
 在基础队列写入 `stage_logs/status.json` 后，只启动一次扩展队列。它等待基础任务完成后再占用同一张卡，按权重到位顺序穿插模型短测和正式实验。若权重未到位则先做其余扩展组。无可运行任务时只等待文件就绪，不持有 GPU 上下文。
 
@@ -53,6 +53,14 @@ python finish_h100.py --weights-root /path/to/weights --execute
 ```
 
 先复核 W05 适配器分支隔离、改写提示与 W06 三种子结果，随后按顺序进行 [可验证奖励对照](07_verifier_arena/README.md)、[论文检索与生成](09_paper_rag/README.md)、[双任务 LoRA](15_four_layer_update/README.md) 和 [HF 单卡推理](08_context_serving_bench/README.md)。最后一项逐个长度比较 eager、SDPA 的缓存开关，写入逐条延迟和准确率记录。各项先短测，子进程独立退出后才会开始下一项。
+
+## 同一阶段的追加诊断
+
+在模型级队列成功结束、预算仍有余额时，执行 `python diagnostics_h100.py --weights-root /path/to/weights`。每组单独保留配置，沿用最初的截止时间。此入口不参与基础对照。
+
+- W06 每个高难度问题采样三条完整路径，对同一批 token 逐步截取 64、128、192、256、384 个位置。观察严格合规、数值复核和触顶率，单独标注总预算变化。
+- W09 为 60 条资料补入 W01 训练集片段，按实际证据 token 数复核 2K、4K、8K。
+- W05 以原有 10% 污染集合为起点，嵌套扩大污染范围。使用下一条样本答案或统一的 0000 两种错误标签，对照随机错配与集中偏差。只在剩余时间充足时启动新的种子。
 
 ## 预算与输出
 

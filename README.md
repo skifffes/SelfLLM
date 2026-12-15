@@ -20,15 +20,15 @@
 | W04 | [`04_mini_train_profiler`](./04_mini_train_profiler) | Mini Train Profiler | TRAIN · P0 | 实验脚本 + 结果 CSV + 两张图 + 内存预算表 | H100 基础 15 组、扩展 135 组 |
 | W05 | [`05_tiny_adapter_lora`](./05_tiny_adapter_lora) | Tiny Adapter（1.7B LoRA + 数据消融） | POSTTRAIN · P0 | 训练配置/Adapter + held-out 测试表 + 失败分析 | 独立 LoRA 对照已跑 3 个种子 |
 | W06 | [`06_reasoning_arena`](./06_reasoning_arena) | Reasoning Arena | REASON · P0 | 评测 JSONL + Accuracy/Token/Latency 图 + 错误归因 | 3 策略 × 60 题 × 3 种子 |
-| W07 | [`07_verifier_arena`](./07_verifier_arena) | Verifier Arena | REASON · P0 | Verifier 单测 + pass@N 曲线 + 投机案例 | H100 采样 200 条，已复核格式 |
+| W07 | [`07_verifier_arena`](./07_verifier_arena) | Verifier Arena | REASON · P0 | Verifier 单测 + pass@N 曲线 + 投机案例 | 候选采样与两种奖励已实测 |
 | W08 | [`08_context_serving_bench`](./08_context_serving_bench) | Context & Serving Bench | SERVE · P1 | 可复现 Benchmark + Latency/VRAM + 位置准确率图 | 注意力核已测，整机服务待跑 |
-| W09 | [`09_paper_rag`](./09_paper_rag) | Paper RAG | RETRIEVE · P1 | 索引 + Retrieval/Answer 评测 + 引用样例 | 文本检索已测，模型评测待跑 |
+| W09 | [`09_paper_rag`](./09_paper_rag) | Paper RAG | RETRIEVE · P1 | 索引 + Retrieval/Answer 评测 + 引用样例 | 30 题 Qwen 生成与引用已核对 |
 | W10 | [`10_memory_vault`](./10_memory_vault) | Memory Vault | MEMORY · P1 | SQLite + memory CRUD + 20 题测试报告 | 20 例离线通过 |
 | W11 | [`11_mini_multimodal_desk`](./11_mini_multimodal_desk) | Mini Multimodal Desk | MULTIMODAL · P0 | 可运行 demo + 误差样例 + 耗时/显存记录 | 向量自测通过，待素材 |
 | W12 | [`12_video_to_plan`](./12_video_to_plan) | Video-to-Plan | MULTIMODAL · P0 | 帧索引 + 时序检索 + 动作状态图 | 模拟时序已测，待素材 |
 | W13 | [`13_stateful_sandbox_agent`](./13_stateful_sandbox_agent) | Stateful Sandbox Agent | AGENT · P1 | Sandbox Agent + Trace + Retry/Resume 演示 + 20 题评测 | 20 例恢复通过 |
 | W14 | [`14_injection_defense_lab`](./14_injection_defense_lab) | Injection Defense Lab | SECURITY · P1 | 攻防对照 JSONL + 权限矩阵 + 风险登记册 | 40 例策略测试通过 |
-| W15 | [`15_four_layer_update`](./15_four_layer_update) | Four-Layer Update | IMPROVE · P1 | continual-learning notebook + 4 层改进矩阵 + forgetting 曲线 | 双任务回放已测 |
+| W15 | [`15_four_layer_update`](./15_four_layer_update) | Four-Layer Update | IMPROVE · P1 | continual-learning notebook + 4 层改进矩阵 + forgetting 曲线 | 线性基线和三种子 LoRA 回放已测 |
 | W16 | [`16_mini_evolution_v2`](./16_mini_evolution_v2) | Mini Evolution v2 | IMPROVE · P0 | 版本化候选档案 + 评测脚本 + 3–5 页研究报告 | 开发集已测，终测保留 |
 
 ## 每周任务速查

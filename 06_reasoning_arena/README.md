@@ -14,6 +14,8 @@
 
 高难度组的 180 条 SC 候选中有 136 条达到 128 token 上限。27 次未能通过数值复核的投票中，26 次的三个候选都到达上限。这组结果同时受到格式与长度限制影响，不能据此判断多次采样本身会降低算术能力。
 
+![固定预算下的得分、长度与耗时](reports/h100_reasoning.png)
+
 [按难度汇总](reports/h100_by_level.csv) · [逐题计分](reports/h100_reasoning.csv) · [原始指标](reports/h100_metrics.json)
 
 ## 数据准备
