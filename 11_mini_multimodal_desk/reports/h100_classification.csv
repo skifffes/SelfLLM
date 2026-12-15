@@ -1,0 +1,101 @@
+file,expected,prediction,correct,author,source,license
+flowers/dandelion/9152356642_06ae73113f.jpg,dandelion,dandelion,True,waferboard,https://www.flickr.com/photos/waferboard/9152356642/,https://creativecommons.org/licenses/by/2.0/
+flowers/roses/9633056561_6f1b7e8faf_m.jpg,rose,rose,True,kevin wood,https://www.flickr.com/photos/kv1962kv/9633056561/,https://creativecommons.org/licenses/by/2.0/
+flowers/sunflowers/14472246629_72373111e6_m.jpg,sunflower,sunflower,True,Forsaken Fotos,https://www.flickr.com/photos/55229469@N07/14472246629/,https://creativecommons.org/licenses/by/2.0/
+flowers/tulips/8713390684_041148dd3e_n.jpg,tulip,tulip,True,"PS-OV-ART Patty Sue O'Hair-Vicknair, Artist",https://www.flickr.com/photos/psovart/8713390684/,https://creativecommons.org/licenses/by/2.0/
+flowers/daisy/8671824531_64b816949e_m.jpg,daisy,daisy,True,Gytha69,https://www.flickr.com/photos/76255570@N03/8671824531/,https://creativecommons.org/licenses/by/2.0/
+flowers/tulips/8681825637_837a63513a_n.jpg,tulip,tulip,True,Charley Lhasa,https://www.flickr.com/photos/charleylhasa/8681825637/,https://creativecommons.org/licenses/by/2.0/
+flowers/roses/2053476785_c162a3e358.jpg,rose,rose,True,Lori Branham,https://www.flickr.com/photos/kjunstorm/2053476785/,https://creativecommons.org/licenses/by/2.0/
+flowers/daisy/2365428551_39f83f10bf_n.jpg,daisy,daisy,True,Robert Parviainen,https://www.flickr.com/photos/rtv/2365428551/,https://creativecommons.org/licenses/by/2.0/
+flowers/daisy/14866200659_6462c723cb_m.jpg,daisy,daisy,True,William Warby,https://www.flickr.com/photos/wwarby/14866200659/,https://creativecommons.org/licenses/by/2.0/
+flowers/roses/14166797345_d2ab9da518.jpg,rose,rose,True,Colby Stopa,https://www.flickr.com/photos/photographybycolby/14166797345/,https://creativecommons.org/licenses/by/2.0/
+flowers/tulips/7166550328_de0d73cfa9.jpg,tulip,tulip,True,Olga,https://www.flickr.com/photos/13020283@N03/7166550328/,https://creativecommons.org/licenses/by/2.0/
+flowers/tulips/4574785121_5d8ec4626e.jpg,tulip,tulip,True,Chris Isherwood,https://www.flickr.com/photos/isherwoodchris/4574785121/,https://creativecommons.org/licenses/by/2.0/
+flowers/daisy/3637428148_a1dcccafa9_n.jpg,daisy,daisy,True,InAweofGod'sCreation,https://www.flickr.com/photos/nhoulihan/3637428148/,https://creativecommons.org/licenses/by/2.0/
+flowers/daisy/4753134939_8e87649db6.jpg,daisy,daisy,True,Rex Hammock,https://www.flickr.com/photos/rexblog/4753134939/,https://creativecommons.org/licenses/by/2.0/
+flowers/dandelion/674407101_57676c40fb.jpg,dandelion,dandelion,True,Derecke  Sanches,https://www.flickr.com/photos/dereckesanches/674407101/,https://creativecommons.org/licenses/by/2.0/
+flowers/tulips/16303377824_6e9128b4bd.jpg,tulip,tulip,True,Kirt Edblom,https://www.flickr.com/photos/27190564@N02/16303377824/,https://creativecommons.org/licenses/by/2.0/
+flowers/dandelion/3662701865_3ff283a33a_n.jpg,dandelion,dandelion,True,Neal Fowler,https://www.flickr.com/photos/31878512@N06/3662701865/,https://creativecommons.org/licenses/by/2.0/
+flowers/tulips/4587872443_a86c692cb8.jpg,tulip,tulip,True,Benjamin J. DeLong,https://www.flickr.com/photos/bozdoz/4587872443/,https://creativecommons.org/licenses/by/2.0/
+flowers/daisy/99306615_739eb94b9e_m.jpg,daisy,daisy,True,sjoe,https://www.flickr.com/photos/sjoe/99306615/,https://creativecommons.org/licenses/by/2.0/
+flowers/sunflowers/3466923719_b4b6df7f8b_n.jpg,sunflower,sunflower,True,blair_25,https://www.flickr.com/photos/blair25/3466923719/,https://creativecommons.org/licenses/by/2.0/
+flowers/roses/9614492283_66020fb4eb_n.jpg,rose,rose,True,themostinept,https://www.flickr.com/photos/46123010@N04/9614492283/,https://creativecommons.org/licenses/by/2.0/
+flowers/sunflowers/7510262868_cf7d6f6f25_n.jpg,sunflower,sunflower,True,regan76,https://www.flickr.com/photos/j_regan/7510262868/,https://creativecommons.org/licenses/by/2.0/
+flowers/sunflowers/9558627290_353a14ba0b_m.jpg,sunflower,sunflower,True,Paul Hayday,https://www.flickr.com/photos/hayzphotos/9558627290/,https://creativecommons.org/licenses/by/2.0/
+flowers/dandelion/8720503800_cab5c62a34.jpg,dandelion,dandelion,True,Nicola Sapiens De Mitri,https://www.flickr.com/photos/quatar/8720503800/,https://creativecommons.org/licenses/by/2.0/
+flowers/sunflowers/20148493928_9f75a99783.jpg,sunflower,sunflower,True,Lucie Bluebird-Lexington,https://www.flickr.com/photos/dream_catchers/20148493928/,https://creativecommons.org/licenses/by/2.0/
+flowers/sunflowers/4933821940_38064522a8.jpg,sunflower,sunflower,True,jim simonson,https://www.flickr.com/photos/rocketjim54/4933821940/,https://creativecommons.org/licenses/by/2.0/
+flowers/daisy/8887005939_b19e8305ee.jpg,daisy,daisy,True,Luke Gray,https://www.flickr.com/photos/lukewes/8887005939/,https://creativecommons.org/licenses/by/2.0/
+flowers/dandelion/510897767_918260db93.jpg,dandelion,dandelion,True,liz west,https://www.flickr.com/photos/calliope/510897767/,https://creativecommons.org/licenses/by/2.0/
+flowers/tulips/8713407768_f880df361f.jpg,tulip,tulip,True,"PS-OV-ART Patty Sue O'Hair-Vicknair, Artist",https://www.flickr.com/photos/psovart/8713407768/,https://creativecommons.org/licenses/by/2.0/
+flowers/roses/7187035716_5d0fb95c31_n.jpg,rose,rose,True,belindah-Thank You!-450.000 Views Now,https://www.flickr.com/photos/belindah/7187035716/,https://creativecommons.org/licenses/by/2.0/
+flowers/daisy/4222584034_8964cbd3de.jpg,daisy,daisy,True,David Goehring,https://www.flickr.com/photos/carbonnyc/4222584034/,https://creativecommons.org/licenses/by/2.0/
+flowers/dandelion/2503034372_db7867de51_m.jpg,dandelion,dandelion,True,Helen Harrop,https://www.flickr.com/photos/creatinginthedark/2503034372/,https://creativecommons.org/licenses/by/2.0/
+flowers/roses/921984328_a60076f070_m.jpg,rose,rose,True,tinyfroglet,https://www.flickr.com/photos/tinyfroglet/921984328/,https://creativecommons.org/licenses/by/2.0/
+flowers/sunflowers/8480886751_71d88bfdc0_n.jpg,sunflower,sunflower,True,Stefano Costantini,https://www.flickr.com/photos/stefanorometours/8480886751/,https://creativecommons.org/licenses/by/2.0/
+flowers/dandelion/7308600792_27cff2f73f.jpg,dandelion,dandelion,True,aivas14,https://www.flickr.com/photos/aivas14/7308600792/,https://creativecommons.org/licenses/by/2.0/
+flowers/roses/537625768_791e973b40.jpg,rose,rose,True,Maciej Lewandowski,https://www.flickr.com/photos/macieklew/537625768/,https://creativecommons.org/licenses/by/2.0/
+flowers/sunflowers/22429946721_e17a12cb39_n.jpg,sunflower,daisy,False,Image Catalog,https://www.flickr.com/photos/image-catalog/22429946721/,https://creativecommons.org/licenses/by/2.0/
+flowers/roses/2888138918_402096c7fb.jpg,rose,rose,True,Pug Girl,https://www.flickr.com/photos/pug_girl/2888138918/,https://creativecommons.org/licenses/by/2.0/
+flowers/sunflowers/14646280372_dd50be16e4_n.jpg,sunflower,sunflower,True,Forsaken Fotos,https://www.flickr.com/photos/55229469@N07/14646280372/,https://creativecommons.org/licenses/by/2.0/
+flowers/tulips/489506904_9b68ba211c.jpg,tulip,tulip,True,J3SSL33,https://www.flickr.com/photos/eelssej_/489506904/,https://creativecommons.org/licenses/by/2.0/
+flowers/tulips/7166626128_8e0983ac8e_n.jpg,tulip,tulip,True,Olga,https://www.flickr.com/photos/13020283@N03/7166626128/,https://creativecommons.org/licenses/by/2.0/
+flowers/dandelion/6983120596_8b9f084ac2_n.jpg,dandelion,dandelion,True,William Warby,https://www.flickr.com/photos/wwarby/6983120596/,https://creativecommons.org/licenses/by/2.0/
+flowers/dandelion/8717157979_05cbc10cc1.jpg,dandelion,dandelion,True,Boris Kasimov,https://www.flickr.com/photos/kasio69/8717157979/,https://creativecommons.org/licenses/by/2.0/
+flowers/daisy/7377004908_5bc0cde347_n.jpg,daisy,daisy,True,cooper.gary,https://www.flickr.com/photos/gtcooper25/7377004908/,https://creativecommons.org/licenses/by/2.0/
+flowers/daisy/4432271543_01c56ca3a9.jpg,daisy,sunflower,False,Peter Heilmann,https://www.flickr.com/photos/peter_heilmann/4432271543/,https://creativecommons.org/licenses/by/2.0/
+flowers/sunflowers/3883895985_bd20198371.jpg,sunflower,sunflower,True,Don LaVange,https://www.flickr.com/photos/wickenden/3883895985/,https://creativecommons.org/licenses/by/2.0/
+flowers/tulips/8713388322_e5ae26263b_n.jpg,tulip,tulip,True,"PS-OV-ART Patty Sue O'Hair-Vicknair, Artist",https://www.flickr.com/photos/psovart/8713388322/,https://creativecommons.org/licenses/by/2.0/
+flowers/sunflowers/6140661443_bb48344226.jpg,sunflower,sunflower,True,Ian Matchett,https://www.flickr.com/photos/ianjmatchett/6140661443/,https://creativecommons.org/licenses/by/2.0/
+flowers/sunflowers/3596902268_049e33a2cb_n.jpg,sunflower,sunflower,True,photogramma1,https://www.flickr.com/photos/photogramma1/3596902268/,https://creativecommons.org/licenses/by/2.0/
+flowers/dandelion/14554897292_b3e30e52f2.jpg,dandelion,dandelion,True,IQRemix,https://www.flickr.com/photos/iqremix/14554897292/,https://creativecommons.org/licenses/by/2.0/
+flowers/sunflowers/6606753075_72ee32aa30_m.jpg,sunflower,sunflower,True,Bosque Village,https://www.flickr.com/photos/thebosque/6606753075/,https://creativecommons.org/licenses/by/2.0/
+flowers/tulips/2361075034_cf730b8682.jpg,tulip,tulip,True,michael kooiman,https://www.flickr.com/photos/mkooiman/2361075034/,https://creativecommons.org/licenses/by/2.0/
+flowers/sunflowers/8481979626_98c9f88848_n.jpg,sunflower,sunflower,True,Stefano Costantini,https://www.flickr.com/photos/stefanorometours/8481979626/,https://creativecommons.org/licenses/by/2.0/
+flowers/roses/3115889021_053f3b8e5a.jpg,rose,rose,True,julie,https://www.flickr.com/photos/roosterfarm/3115889021/,https://creativecommons.org/licenses/by/2.0/
+flowers/sunflowers/6140808687_88df0fd733.jpg,sunflower,sunflower,True,Ian Matchett,https://www.flickr.com/photos/ianjmatchett/6140808687/,https://creativecommons.org/licenses/by/2.0/
+flowers/roses/4900231976_f8ced2b42a_n.jpg,rose,rose,True,Emilian Robert Vicol,https://www.flickr.com/photos/free-stock/4900231976/,https://creativecommons.org/licenses/by/2.0/
+flowers/daisy/4413849849_b8d2f3bcf1_n.jpg,daisy,daisy,True,Neal Fowler,https://www.flickr.com/photos/31878512@N06/4413849849/,https://creativecommons.org/licenses/by/2.0/
+flowers/dandelion/5446666484_365f3be83a_n.jpg,dandelion,dandelion,True,frankieleon,https://www.flickr.com/photos/armydre2008/5446666484/,https://creativecommons.org/licenses/by/2.0/
+flowers/dandelion/6019234426_d25ea1230a_m.jpg,dandelion,dandelion,True,Loco Steve,https://www.flickr.com/photos/locosteve/6019234426/,https://creativecommons.org/licenses/by/2.0/
+flowers/tulips/5661431592_cea1108261_n.jpg,tulip,tulip,True,Manu,https://www.flickr.com/photos/seven_of9/5661431592/,https://creativecommons.org/licenses/by/2.0/
+flowers/roses/1445228333_59a07e0801.jpg,rose,tulip,False,Aaron Phillips,https://www.flickr.com/photos/ampphoto/1445228333/,https://creativecommons.org/licenses/by/2.0/
+flowers/sunflowers/215798354_429de28c2d.jpg,sunflower,sunflower,True,Phyllis Buchanan,https://www.flickr.com/photos/pgautier/215798354/,https://creativecommons.org/licenses/by/2.0/
+flowers/daisy/510844526_858b8fe4db.jpg,daisy,daisy,True,Audrey,https://www.flickr.com/photos/audreyjm529/510844526/,https://creativecommons.org/licenses/by/2.0/
+flowers/dandelion/3357432116_b3dce6fed3_n.jpg,dandelion,dandelion,True,sophie,https://www.flickr.com/photos/sophiea/3357432116/,https://creativecommons.org/licenses/by/2.0/
+flowers/tulips/5543457754_89c44c88de_n.jpg,tulip,tulip,True,Allen Sheffield,https://www.flickr.com/photos/awsheffield/5543457754/,https://creativecommons.org/licenses/by/2.0/
+flowers/tulips/440714501_9f8268e1b0.jpg,tulip,tulip,True,KaCey97078,https://www.flickr.com/photos/kacey/440714501/,https://creativecommons.org/licenses/by/2.0/
+flowers/roses/14982802401_a3dfb22afb.jpg,rose,rose,True,Mark Engelbrecht,https://www.flickr.com/photos/menegue/14982802401/,https://creativecommons.org/licenses/by/2.0/
+flowers/sunflowers/1064662314_c5a7891b9f_m.jpg,sunflower,sunflower,True,Edward Webb,https://www.flickr.com/photos/crazyeddie/1064662314/,https://creativecommons.org/licenses/by/2.0/
+flowers/daisy/6208851904_9d916ebb32_n.jpg,daisy,daisy,True,Marco Assini,https://www.flickr.com/photos/marco_ask/6208851904/,https://creativecommons.org/licenses/by/2.0/
+flowers/tulips/8712269349_2b933da2b8_n.jpg,tulip,tulip,True,"PS-OV-ART Patty Sue O'Hair-Vicknair, Artist",https://www.flickr.com/photos/psovart/8712269349/,https://creativecommons.org/licenses/by/2.0/
+flowers/dandelion/8956863946_f96be02aae_n.jpg,dandelion,dandelion,True,Olga Filonenko,https://www.flickr.com/photos/olfiika/8956863946/,https://creativecommons.org/licenses/by/2.0/
+flowers/dandelion/16510864164_3afa8ac37f.jpg,dandelion,dandelion,True,coniferconifer,https://www.flickr.com/photos/conifer/16510864164/,https://creativecommons.org/licenses/by/2.0/
+flowers/roses/14810868100_87eb739f26_m.jpg,rose,rose,True,Swallowtail Garden Seeds,https://www.flickr.com/photos/swallowtailgardenseeds/14810868100/,https://creativecommons.org/licenses/by/2.0/
+flowers/dandelion/11124381625_24b17662bd_n.jpg,dandelion,dandelion,True,frankieleon,https://www.flickr.com/photos/armydre2008/11124381625/,https://creativecommons.org/licenses/by/2.0/
+flowers/tulips/16506668270_b823935dc3.jpg,tulip,tulip,True,Gunilla G,https://www.flickr.com/photos/nillanilzon/16506668270/,https://creativecommons.org/licenses/by/2.0/
+flowers/roses/8674140377_ae7b0be523.jpg,rose,tulip,False,Dale,https://www.flickr.com/photos/dalesbest/8674140377/,https://creativecommons.org/licenses/by/2.0/
+flowers/tulips/5718781677_d5e9267115_n.jpg,tulip,tulip,True,Rob Young,https://www.flickr.com/photos/rob-young/5718781677/,https://creativecommons.org/licenses/by/2.0/
+flowers/roses/8524505868_236f4c94b5.jpg,rose,rose,True,lambsandivydesigns.com,https://www.flickr.com/photos/lambsandivydesigns/8524505868/,https://creativecommons.org/licenses/by/2.0/
+flowers/tulips/5674695558_61397a1584.jpg,tulip,tulip,True,gnuckx,https://www.flickr.com/photos/gnuckx/5674695558/,https://creativecommons.org/licenses/by/2.0/
+flowers/tulips/11746276_de3dec8201.jpg,tulip,tulip,True,Dan Kamminga,https://www.flickr.com/photos/dankamminga/11746276/,https://creativecommons.org/licenses/by/2.0/
+flowers/dandelion/2330343016_23acc484ee.jpg,dandelion,dandelion,True,Wendy,https://www.flickr.com/photos/smkybear/2330343016/,https://creativecommons.org/licenses/by/2.0/
+flowers/roses/19823402005_2db025dd66_m.jpg,rose,rose,True,vahiinee,https://www.flickr.com/photos/vahiinee/19823402005/,https://creativecommons.org/licenses/by/2.0/
+flowers/daisy/1879567877_8ed2a5faa7_n.jpg,daisy,daisy,True,Chris Breeze,https://www.flickr.com/photos/92833011@N00/1879567877/,https://creativecommons.org/licenses/by/2.0/
+flowers/sunflowers/20183028616_beb937e75c_m.jpg,sunflower,sunflower,True,Jenni C,https://www.flickr.com/photos/ipdegirl/20183028616/,https://creativecommons.org/licenses/by/2.0/
+flowers/roses/8035908422_87220425d2_n.jpg,rose,rose,True,ParisSharing,https://www.flickr.com/photos/parisharing/8035908422/,https://creativecommons.org/licenses/by/2.0/
+flowers/roses/12243068283_ee4c2683e2_n.jpg,rose,rose,True,liz west,https://www.flickr.com/photos/calliope/12243068283/,https://creativecommons.org/licenses/by/2.0/
+flowers/daisy/4814515275_6e25a6c18f.jpg,daisy,daisy,True,Liam Moloney,https://www.flickr.com/photos/tir_na_nog/4814515275/,https://creativecommons.org/licenses/by/2.0/
+flowers/sunflowers/9445830851_e9a126fd1d_n.jpg,sunflower,sunflower,True,Mike Lewinski,https://www.flickr.com/photos/ikewinski/9445830851/,https://creativecommons.org/licenses/by/2.0/
+flowers/daisy/391364010_4b0942d400_m.jpg,daisy,daisy,True,Anathea Utley,https://www.flickr.com/photos/anathea/391364010/,https://creativecommons.org/licenses/by/2.0/
+flowers/dandelion/18687587599_3dd4fdf255.jpg,dandelion,dandelion,True,Michel Craig,https://www.flickr.com/photos/mcdemtl/18687587599/,https://creativecommons.org/licenses/by/2.0/
+flowers/sunflowers/6606820461_952c450f90_n.jpg,sunflower,sunflower,True,Bosque Village,https://www.flickr.com/photos/thebosque/6606820461/,https://creativecommons.org/licenses/by/2.0/
+flowers/roses/15697872479_ed48e9dd73_n.jpg,rose,rose,True,Micolo J,https://www.flickr.com/photos/robin1966/15697872479/,https://creativecommons.org/licenses/by/2.0/
+flowers/dandelion/2319777940_0cc5476b0d_n.jpg,dandelion,dandelion,True,Jorge Andrés Paparoni Bruzual,https://www.flickr.com/photos/venex/2319777940/,https://creativecommons.org/licenses/by/2.0/
+flowers/daisy/4669117051_ce61e91b76.jpg,daisy,daisy,True,tudor-rose,https://www.flickr.com/photos/smileeyface1993/4669117051/,https://creativecommons.org/licenses/by/2.0/
+flowers/roses/5487945052_bcb8e9fc8b_m.jpg,rose,rose,True,Ally Mauro,https://www.flickr.com/photos/ally_m/5487945052/,https://creativecommons.org/licenses/by/2.0/
+flowers/dandelion/8723679596_391a724d4f_m.jpg,dandelion,dandelion,True,Gytha69,https://www.flickr.com/photos/76255570@N03/8723679596/,https://creativecommons.org/licenses/by/2.0/
+flowers/daisy/459931395_24bf6531fe_n.jpg,daisy,daisy,True,sophie & cie,https://www.flickr.com/photos/biscotte/459931395/,https://creativecommons.org/licenses/by/2.0/
+flowers/daisy/14087947408_9779257411_n.jpg,daisy,daisy,True,DncnH,https://www.flickr.com/photos/duncanh1/14087947408/,https://creativecommons.org/licenses/by/2.0/
+flowers/tulips/8748266132_5298a91dcf_n.jpg,tulip,tulip,True,Kitty Terwolbeck,https://www.flickr.com/photos/kittysfotos/8748266132/,https://creativecommons.org/licenses/by/2.0/
+flowers/daisy/433837534_1dbf798b73.jpg,daisy,daisy,True,daniel zimmel,https://www.flickr.com/photos/devnull/433837534/,https://creativecommons.org/licenses/by/2.0/

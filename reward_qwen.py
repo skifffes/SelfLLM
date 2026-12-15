@@ -62,14 +62,14 @@ def main():
     verify = load(root / "src/core_reference.py").verify
     cfg = json.loads((root / "config.json").read_text(encoding="utf8"))["target"]
     name = f"{args.objective}_{args.seed}" + ("_smoke" if args.smoke else "")
-    target = None
+    update_limit = None
     if args.match_exact:
         if args.objective != "format" or args.smoke:
             parser.error("--match-exact requires the full format condition")
         pair = root / "outputs/qwen_h100" / f"exact_{args.seed}" / "metrics.json"
         baseline = json.loads(pair.read_text(encoding="utf8"))["result"]
-        target = baseline["updates"]
-        assert 0 < target <= baseline["groups"] == cfg["max_updates"]
+        update_limit = baseline["updates"]
+        assert 0 < update_limit <= baseline["groups"] == cfg["max_updates"]
         name = f"matched_{args.seed}"
     out = root / "outputs/qwen_h100" / name
     out.mkdir(parents=True, exist_ok=False)
@@ -88,7 +88,7 @@ def main():
     train = train[:3 if args.smoke else cfg["max_updates"]]
     if args.smoke:
         test = test[:2]
-    dump(out / "config.json", dict(seed=args.seed, objective=args.objective, target_updates=target, temperature=1., group_size=cfg["group_size"],
+    dump(out / "config.json", dict(seed=args.seed, objective=args.objective, target_updates=update_limit, temperature=1., group_size=cfg["group_size"],
           max_completion=cfg["max_completion"], rank=8, alpha=16, lr=1e-5, groups=len(train), test=len(test)))
 
     def prompt(a, b):
@@ -143,7 +143,7 @@ def main():
                              length=mask.sum(1).float().mean().item(), updated=changed)), file=f, flush=True)
             if (step + 1) % 10 == 0:
                 print(step + 1, "groups", updates, "updates", flush=True)
-            if updates == target:
+            if updates == update_limit:
                 break
     after = evaluate()
     if not args.smoke:

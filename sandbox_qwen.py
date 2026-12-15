@@ -94,6 +94,25 @@ def simulate(path, i, mode, decide, limit=6):
                 duplicates=max(0, len(marks)-1), trace=history)
 
 
+def retry_audit(records):
+    """Replay model actions until the first rollback, then retry the exact failed request."""
+    import tempfile
+    output = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for record in records:
+            if record["mode"] != "agent":
+                continue
+            def policy(i, history, previous):
+                if history and history[-1]["result"] == "Timeout. Retry.":
+                    return history[-1]["raw"]
+                return record["trace"][len(history)]["raw"]
+
+            case = simulate(Path(tmp)/"audit.sqlite", record["task"], "retry", policy)
+            case.pop("trace")
+            output.append(case)
+    return output
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--weights", type=Path, required=True)

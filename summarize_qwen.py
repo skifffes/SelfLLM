@@ -2,6 +2,7 @@
 from collections import defaultdict
 import csv
 import json
+import re
 from statistics import mean
 
 from atlas import directory, dump, load
@@ -165,6 +166,32 @@ def diagnostics():
             metrics.append(dict(seed=seed, kind=kind, percent=percent, **values))
     if metrics:
         save(5, "h100_noise.csv", metrics)
+    bias = []
+    for path in completed(5, "bias_*"):
+        seed = read(path.parent / "config.json")["seed"]
+        original = path.parent.with_name(f"noise_{seed}") / "metrics.json"
+        for source in (original, path):
+            predictions = defaultdict(list)
+            for line in (source.parent / "trace.jsonl").read_text(encoding="utf8").splitlines():
+                item = json.loads(line)
+                if "text" in item:
+                    try:
+                        answer = json.loads(item["text"])
+                    except ValueError:
+                        answer = None
+                    predictions[item["method"]].append(answer)
+            for key, result in read(source)["result"].items():
+                if source == original and key != "constant_50":
+                    continue
+                mask, target = ("original", "0000") if source == original else key.split("_")
+                preds = predictions[key]
+                assert len(preds) == 100
+                bias.append(dict(seed=seed, mask=mask, target="id_" + target,
+                                 correct=round(result["accuracy"]*100),
+                                 copied=preds.count({"id": target}),
+                                 formatted=round(result["format_rate"]*100)))
+    if bias:
+        save(5, "h100_bias.csv", bias)
 
 
 def continual():
@@ -186,6 +213,12 @@ def controls():
     for path in completed(10, "memory"):
         cases = read(path)["result"]
         assert len({(r["method"], r["task"]) for r in cases}) == len(cases) == 80
+        raw = [json.loads(line) for line in (path.parent / "trace.jsonl").read_text(encoding="utf8").splitlines()]
+        assert len(raw) == len(cases)
+        for case, row in zip(cases, raw):
+            assert all(row[k] == v for k, v in case.items())
+            found = re.findall(r"(?<![0-9])[0-9]{4}(?![0-9])|未知", row["answer"])
+            case["audit"] = row["generated"] < 32 and found == [row["expected"]]
         save(10, "h100_memory.csv", cases)
     path = directory(11) / "outputs/media_h100/image/metrics.json"
     if path.exists():
@@ -206,6 +239,11 @@ def controls():
         assert len({(c["mode"], c["task"]) for c in cases}) == len(cases) == 40
         assert all(c["steps"] <= 6 and c["duplicates"] == 0 for c in cases)
         save(13, "h100_sandbox.csv", cases)
+        from sandbox_qwen import retry_audit
+        records = [json.loads(line) for line in (path.parent / "trace.jsonl").read_text(encoding="utf8").splitlines()]
+        retried = retry_audit(records)
+        assert len(retried) == 20
+        save(13, "h100_retry.csv", retried)
     matched = []
     for path in completed(7, "matched_*"):
         cfg = read(path.parent / "config.json")

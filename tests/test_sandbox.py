@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from sandbox_qwen import decode, planned, simulate
+from sandbox_qwen import decode, planned, simulate, retry_audit
 
 
 class SandboxTests(unittest.TestCase):
@@ -26,6 +26,16 @@ class SandboxTests(unittest.TestCase):
         r = self.run_case(actions)
         self.assertTrue(r["timeout"] and r["success"])
         self.assertEqual((r["steps"], r["rejected"], r["duplicates"]), (6, 2, 0))
+
+    def test_policy_retry(self):
+        def decide(i, history, previous):
+            return json.dumps(planned(i, previous if len(history) < 3 else []))
+        case = self.run_case(decide)
+        self.assertFalse(case["success"])
+        case["mode"] = "agent"
+        audit, = retry_audit([case])
+        self.assertTrue(audit["success"])
+        self.assertEqual(audit["steps"], 4)
 
     def test_schema(self):
         for raw in ['null', '[]', '{"tool":"add","args":{"a":true,"b":1}}',

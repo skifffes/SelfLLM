@@ -12,7 +12,7 @@ from study_h100 import plan
 from robust_sft import prompts
 from rag_context import arrange
 from sc_budget import prefixes
-from noise_sweep import datasets
+from noise_sweep import datasets, bias_controls
 from qwen_tasks import rows
 
 
@@ -25,6 +25,17 @@ class MockTokenizer:
 
 
 class Design(unittest.TestCase):
+    def test_constant_ids(self):
+        folder = directory(5)
+        train = rows(folder, "train")
+        groups = bias_controls(train, rows(folder, "noisy"), rows(folder, "held_out"), 1337)
+        self.assertEqual(len(groups), 5)
+        masks = {name: {i for i, pair in enumerate(zip(train, items)) if pair[0] != pair[1]}
+                 for name, items in groups.items()}
+        self.assertTrue(all(len(mask) == 500 for mask in masks.values()))
+        for seed in (2026, 3407):
+            self.assertEqual(masks[f"{seed}_7392"], masks[f"{seed}_0000"])
+
     def test_equal_compute(self):
         configs = dict(plan(3, 2026))
         ref = configs["mixture"]

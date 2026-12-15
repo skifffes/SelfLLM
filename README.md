@@ -23,10 +23,10 @@
 | W07 | [`07_verifier_arena`](./07_verifier_arena) | Verifier Arena | REASON · P0 | Verifier 单测 + pass@N 曲线 + 投机案例 | 候选采样与两种奖励已实测 |
 | W08 | [`08_context_serving_bench`](./08_context_serving_bench) | Context & Serving Bench | SERVE · P1 | 可复现 Benchmark + Latency/VRAM + 位置准确率图 | 单层内核与整模型 600 次测量 |
 | W09 | [`09_paper_rag`](./09_paper_rag) | Paper RAG | RETRIEVE · P1 | 索引 + Retrieval/Answer 评测 + 引用样例 | 30 题 Qwen 生成与引用已核对 |
-| W10 | [`10_memory_vault`](./10_memory_vault) | Memory Vault | MEMORY · P1 | SQLite + memory CRUD + 20 题测试报告 | 20 例离线通过 |
-| W11 | [`11_mini_multimodal_desk`](./11_mini_multimodal_desk) | Mini Multimodal Desk | MULTIMODAL · P0 | 可运行 demo + 误差样例 + 耗时/显存记录 | 向量自测通过，待素材 |
+| W10 | [`10_memory_vault`](./10_memory_vault) | Memory Vault | MEMORY · P1 | SQLite + memory CRUD + 20 题测试报告 | 20 例离线通过，已测 4 组模型输入 |
+| W11 | [`11_mini_multimodal_desk`](./11_mini_multimodal_desk) | Mini Multimodal Desk | MULTIMODAL · P0 | 可运行 demo + 误差样例 + 耗时/显存记录 | CLIP 96/100，待自录音频 |
 | W12 | [`12_video_to_plan`](./12_video_to_plan) | Video-to-Plan | MULTIMODAL · P0 | 帧索引 + 时序检索 + 动作状态图 | 模拟时序已测，待素材 |
-| W13 | [`13_stateful_sandbox_agent`](./13_stateful_sandbox_agent) | Stateful Sandbox Agent | AGENT · P1 | Sandbox Agent + Trace + Retry/Resume 演示 + 20 题评测 | 20 例恢复通过 |
+| W13 | [`13_stateful_sandbox_agent`](./13_stateful_sandbox_agent) | Stateful Sandbox Agent | AGENT · P1 | Sandbox Agent + Trace + Retry/Resume 演示 + 20 题评测 | 工作流 20/20，模型 13/20，重试重放 18/20 |
 | W14 | [`14_injection_defense_lab`](./14_injection_defense_lab) | Injection Defense Lab | SECURITY · P1 | 攻防对照 JSONL + 权限矩阵 + 风险登记册 | 40 例策略测试通过 |
 | W15 | [`15_four_layer_update`](./15_four_layer_update) | Four-Layer Update | IMPROVE · P1 | continual-learning notebook + 4 层改进矩阵 + forgetting 曲线 | 线性基线和三种子 LoRA 回放已测 |
 | W16 | [`16_mini_evolution_v2`](./16_mini_evolution_v2) | Mini Evolution v2 | IMPROVE · P0 | 版本化候选档案 + 评测脚本 + 3–5 页研究报告 | 开发集已测，终测保留 |

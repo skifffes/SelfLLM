@@ -34,10 +34,14 @@ def jobs(root):
         yield f"w08_paired_{length}", ["serve_qwen.py", *medium, "--length", str(length),
                                         "--backend", "sdpa", "--paired"], 6
 
+    for seed in seeds:
+        yield f"w05_bias_{seed}", ["noise_sweep.py", *medium, "--bias", "--seed", str(seed)], 14
+
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--weights-root", type=Path, required=True)
+    parser.add_argument("--start-at", help="Resume a stopped queue at its recorded failed job")
     parser.add_argument("--execute", action="store_true")
     args = parser.parse_args()
     if not args.execute:
@@ -46,10 +50,17 @@ def main():
         return
     logs = ROOT / "stage_logs"
     status = json.loads((logs / "active.json").read_text(encoding="utf8"))
-    if not status.get("end") or not (directory(9) / "outputs/qwen_h100/length/metrics.json").is_file():
+    resume = args.start_at and status.get("name") == args.start_at
+    if args.start_at and not resume:
+        parser.error("The requested job is not the interrupted job")
+    if not (resume or status.get("end")) or not (directory(9) / "outputs/qwen_h100/length/metrics.json").is_file():
         raise RuntimeError("Wait for the preceding diagnostic stage to finish")
     stop = status["stop"]
-    for name, command, minutes in jobs(args.weights_root):
+    queue = list(jobs(args.weights_root))
+    if resume:
+        names = [name for name, _, _ in queue]
+        queue = queue[names.index(args.start_at):]
+    for name, command, minutes in queue:
         if stop-time.time() < minutes*60:
             print("No time left for a full run of", name)
             break

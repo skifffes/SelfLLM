@@ -55,6 +55,29 @@ def forgetting():
     export(15, "forgetting", fig, axes)
 
 
+def noise():
+    baseline, variants = read(5, "sft"), read(5, "noise")
+    fig, ax = plt.subplots(figsize=(8.6, 4.1))
+    for kind, color, label in [("mismatch", BLUE, "Next record's ID"),
+                                ("constant", RED, "Fixed ID 0000")]:
+        by_rate = {0: [int(r["correct"]) / int(r["n"]) for r in baseline if r["method"]=="train"]}
+        if kind == "mismatch":
+            by_rate[10] = [int(r["correct"]) / int(r["n"]) for r in baseline if r["method"]=="noisy"]
+        for r in variants:
+            if r["kind"] == kind:
+                by_rate.setdefault(int(r["percent"]), []).append(float(r["accuracy"]))
+        x = sorted(by_rate)
+        assert x == [0, 10, 30, 50, 70, 90] and all(len(v)==3 for v in by_rate.values())
+        ax.fill_between(x, [min(by_rate[k]) for k in x], [max(by_rate[k]) for k in x],
+                        color=color, alpha=.18)
+        ax.plot(x, [mean(by_rate[k]) for k in x], "o-", color=color, label=label, lw=2.5)
+    ax.set(title="Order ID accuracy after one LoRA epoch", xticks=x, xlabel="Training labels replaced (%)",
+           ylim=(-.04, 1.06), ylabel="Exact match")
+    ax.yaxis.set_major_formatter(PercentFormatter(1))
+    ax.legend(frameon=False, loc="lower left")
+    export(5, "noise", fig, [ax])
+
+
 def reasoning():
     rows = [r for r in read(6, "by_level") if r["level"] == "all"]
     labels = ["Direct", "CoT", "SC (3)"]
@@ -111,5 +134,6 @@ def serving():
 if __name__ == "__main__":
     forgetting()
     reasoning()
+    noise()
     if (directory(8) / "reports/h100_serving.csv").exists():
         serving()
