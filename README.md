@@ -8,14 +8,16 @@
 - 计划原文：[`LLM_Atlas_16周计划与论文目录对齐_V3.html`](./LLM_Atlas_16周计划与论文目录对齐_V3.html)（离线可开，含 137 篇文献目录与进度勾选）
 - 主线：数据 → 预训练 → 后训练 → 推理服务 → 感知与行动 → 反馈与改进
 
+[W03 语料与等计算量对照](03_micro_scaling_mixture/reports/h100_extended.md) · [W04 速度与显存](04_mini_train_profiler/reports/h100_extended.md) · [W07 候选判分](07_verifier_arena/README.md)
+
 ## 目录总览
 
 | 周 | 目录 | 项目 | 阶段 | 主要产出 | 状态 |
 |---|---|---|---|---|---|
 | W01 | [`01_toy_bpe_data_audit`](./01_toy_bpe_data_audit) | Toy BPE + Data Audit | DATA · P0 | `tokenizer_demo.ipynb` + `data_audit.csv` + 数据卡 | 原成果保留，29 项测试通过 |
 | W02 | [`02_minigpt_char_lm`](./02_minigpt_char_lm) | MiniGPT 字符级 LM | PRETRAIN · P0 | 代码 + 张量形状说明 + loss 曲线 + 生成样例 | 原实验保留，4 个测试脚本通过 |
-| W03 | [`03_micro_scaling_mixture`](./03_micro_scaling_mixture) | Micro Scaling + Mixture | PRETRAIN · P0 | 配置表 + loss/step/速度/显存曲线 + 1 页结论 | H100 三种子共 18 组 |
-| W04 | [`04_mini_train_profiler`](./04_mini_train_profiler) | Mini Train Profiler | TRAIN · P0 | 实验脚本 + 结果 CSV + 两张图 + 内存预算表 | H100 三种子共 15 组 |
+| W03 | [`03_micro_scaling_mixture`](./03_micro_scaling_mixture) | Micro Scaling + Mixture | PRETRAIN · P0 | 配置表 + loss/step/速度/显存曲线 + 1 页结论 | H100 基础 18 组、扩展 45 组 |
+| W04 | [`04_mini_train_profiler`](./04_mini_train_profiler) | Mini Train Profiler | TRAIN · P0 | 实验脚本 + 结果 CSV + 两张图 + 内存预算表 | H100 基础 15 组、扩展 135 组 |
 | W05 | [`05_tiny_adapter_lora`](./05_tiny_adapter_lora) | Tiny Adapter（1.7B LoRA + 数据消融） | POSTTRAIN · P0 | 训练配置/Adapter + held-out 测试表 + 失败分析 | 数据就绪，LoRA 待跑 |
 | W06 | [`06_reasoning_arena`](./06_reasoning_arena) | Reasoning Arena | REASON · P0 | 评测 JSONL + Accuracy/Token/Latency 图 + 错误归因 | 题集就绪，推理待跑 |
 | W07 | [`07_verifier_arena`](./07_verifier_arena) | Verifier Arena | REASON · P0 | Verifier 单测 + pass@N 曲线 + 投机案例 | H100 采样 200 条，已复核格式 |
