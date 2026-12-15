@@ -25,6 +25,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--weights", type=Path, required=True)
     p.add_argument("--seed", type=int, default=1337)
+    p.add_argument("--sweep", action="store_true", help="Extra replay fractions under a fixed batch budget")
     p.add_argument("--smoke", action="store_true")
     args = p.parse_args()
     import torch
@@ -39,9 +40,11 @@ def main():
     cfg = json.loads((folder / "config.json").read_text(encoding="utf8"))["profiles"]["offline"]
     if args.smoke:
         cfg.update(steps=2, train=64, test=32)
-    out = folder / "outputs/qwen_h100" / ("check" if args.smoke else f"seed_{args.seed}")
+    counts = [1, 2, 4, 16, 24, 31, 32] if args.sweep else [0, cfg["replay"]]
+    name = f"sweep_{args.seed}" if args.sweep else f"seed_{args.seed}"
+    out = folder / "outputs/qwen_h100" / (name + "_smoke" if args.smoke else name)
     out.mkdir(exist_ok=False, parents=True)
-    dump(out / "config.json", dict(cfg, seed=args.seed, rank=8, alpha=16, lr=2e-4))
+    dump(out / "config.json", dict(cfg, seed=args.seed, replay_counts=counts, rank=8, alpha=16, lr=2e-4))
     tok = AutoTokenizer.from_pretrained(args.weights, local_files_only=True, padding_side="left")
     model = AutoModelForCausalLM.from_pretrained(args.weights, torch_dtype=torch.bfloat16,
             attn_implementation="sdpa", local_files_only=True).to("cuda")
@@ -96,7 +99,8 @@ def main():
         result = {"base": dict(a=score(test_a), b=score(test_b))}
         result["after_a"] = train(a, 0, "A", trace)
         snapshot = {k: v.detach().clone() for k, v in get_peft_model_state_dict(adapter).items()}
-        for key, replay in [("sequential", 0), ("replay", cfg["replay"])]:
+        for replay in counts:
+            key = f"replay_{replay}" if args.sweep else ("replay" if replay else "sequential")
             set_peft_model_state_dict(adapter, {k: v.clone() for k, v in snapshot.items()})
             assert all(torch.equal(snapshot[k], v) for k, v in get_peft_model_state_dict(adapter).items())
             result[key] = train(b, replay, key, trace)

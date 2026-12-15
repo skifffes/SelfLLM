@@ -6,3 +6,6 @@ accelerate==1.6.0
 huggingface-hub==0.30.2
 safetensors==0.5.3
 matplotlib>=3.7
+Pillow>=9
+# W12 video only, use an existing OpenCV install if available
+# opencv-python-headless>=4.8

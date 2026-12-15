@@ -6,7 +6,27 @@
 
 合成特征的归一化与检索自测已通过。未使用真实照片或音频。
 
-正式素材放在 data/ 下，记录文件名、授权、标签和转录文本。用 CLIP 做文本到图像的排序，Whisper 做短音频转写，另记错误归因。现有入口只接收合成特征，未实现模型解码。
+正式素材放在 data/ 下，记录文件名、授权、标签和转录文本。用 CLIP 做文本到图像的排序，Whisper 做短音频转写，另记错误归因。合成特征练习与正式模型入口分开运行。
+
+## 实测入口
+
+本阶段按配置取 100 张有署名记录的图片。采用 [TF Flowers](https://www.tensorflow.org/datasets/catalog/tf_flowers) 的五类花卉，各 20 张，不训练分类器。原始包的 `LICENSE.txt` 列出作者、链接与 [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) 授权。准备脚本核对哈希，使用种子 1337 从署名列表抽样，在 `data/image.json` 保存每张照片的作者与地址。原图与完整数据包都留在仓库外。
+
+在项目根目录准备[原始压缩包](https://storage.googleapis.com/download.tensorflow.org/example_images/flower_photos.tgz)与[对应模型](../H100_EXPERIMENTS.md)。用以下命令运行。
+
+```bash
+python prepare_flowers.py /path/to/flower_photos.tgz
+python media_h100.py image --weights-root /path/to/weights
+python media_h100.py audio --weights-root /path/to/weights
+```
+
+图片入口使用 `a photo of a {label}.`，按图选类别、按文本检索前五张。批量 10，预热三批，GPU 同步计时只包含模型前向。正式音频入口要求本周 `data/audio.json` 为包含三条记录的数组，路径相对本周 `data/`。仅用自录且方便在个人服务器上处理的录音。单条格式如下。
+
+```json
+{"file":"voice/01.wav","license":"self-recorded","language":"zh","text":"今天是星期一"}
+```
+
+输入为单声道 16 kHz PCM16 WAV，每段最多 30 秒。语言可选 zh 或 en。按 NFKC 规范化、忽略大小写和非字母数字字符后计算字符编辑距离。总 CER 为总编辑次数除以参考字符数。原始转录仅保存于本周输出目录。
 
 ## 动手练习
 

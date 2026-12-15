@@ -21,7 +21,7 @@
 | W05 | [`05_tiny_adapter_lora`](./05_tiny_adapter_lora) | Tiny Adapter（1.7B LoRA + 数据消融） | POSTTRAIN · P0 | 训练配置/Adapter + held-out 测试表 + 失败分析 | 独立 LoRA 对照已跑 3 个种子 |
 | W06 | [`06_reasoning_arena`](./06_reasoning_arena) | Reasoning Arena | REASON · P0 | 评测 JSONL + Accuracy/Token/Latency 图 + 错误归因 | 3 策略 × 60 题 × 3 种子 |
 | W07 | [`07_verifier_arena`](./07_verifier_arena) | Verifier Arena | REASON · P0 | Verifier 单测 + pass@N 曲线 + 投机案例 | 候选采样与两种奖励已实测 |
-| W08 | [`08_context_serving_bench`](./08_context_serving_bench) | Context & Serving Bench | SERVE · P1 | 可复现 Benchmark + Latency/VRAM + 位置准确率图 | 注意力核已测，整机服务待跑 |
+| W08 | [`08_context_serving_bench`](./08_context_serving_bench) | Context & Serving Bench | SERVE · P1 | 可复现 Benchmark + Latency/VRAM + 位置准确率图 | 单层内核与整模型 600 次测量 |
 | W09 | [`09_paper_rag`](./09_paper_rag) | Paper RAG | RETRIEVE · P1 | 索引 + Retrieval/Answer 评测 + 引用样例 | 30 题 Qwen 生成与引用已核对 |
 | W10 | [`10_memory_vault`](./10_memory_vault) | Memory Vault | MEMORY · P1 | SQLite + memory CRUD + 20 题测试报告 | 20 例离线通过 |
 | W11 | [`11_mini_multimodal_desk`](./11_mini_multimodal_desk) | Mini Multimodal Desk | MULTIMODAL · P0 | 可运行 demo + 误差样例 + 耗时/显存记录 | 向量自测通过，待素材 |
@@ -42,7 +42,7 @@
 | 05 | 数据质量、SFT、偏好优化与训练失败信号 | 1,000 条短任务与污染对照，Qwen3-1.7B LoRA | 固定测试集比较，不靠聊天样例证明变强 |
 | 06 | CoT、Self-Consistency、ToT、PRM | 60 题三难度；Direct/CoT/3-sample SC；固定预算 | 同题同模型，长输出不等于正确推理 |
 | 07 | RLVR/GRPO 与评价器，识别验证泄漏与奖励投机 | 40 题确定性校验；N=1/3/5 Best-of-N；5 个边缘测试 | 报告误判率与独立测试集 |
-| 08 | 有效上下文、量化、KV Cache、Prefill/Decode | 256→2048 tokens 的 TTFT 与 decode tok/s；事实放头/中/尾 | 写明 warmup、后端、量化格式、并发数 |
+| 08 | 有效上下文、量化、KV Cache、Prefill/Decode | 256→4096 tokens 的 TTFT 与 decode tok/s；事实放头/中/尾 | 写明 warmup、后端、量化格式、并发数 |
 | 09 | BM25/向量检索/Rerank/证据引用 | 30–60 篇摘要建索引；BM25 vs 小 Embedding；混合或轻量 rerank | 有 Gold evidence、Recall@K、来源归属 |
 | 10 | 区分 Context / Memory / 参数知识 / 长期记录 | SQLite event/fact/source/time/version；20 段跨会话任务 | 撤回信息不再出现；过期事实不覆盖最新事实 |
 | 11 | CLIP、Whisper、ImageBind、LLaVA 的输入/表征/输出 | CLIP 零样本图文检索 + Whisper tiny/base 转写 | 素材许可清晰，报告错误案例 |

@@ -15,12 +15,14 @@
     "policies": [
       "no_memory",
       "history",
+      "latest",
       "retrieval"
     ],
     "metrics": [
       "accuracy",
       "stale_recall",
       "context_tokens"
-    ]
+    ],
+    "model": "Qwen/Qwen3-1.7B"
   }
 }

@@ -113,7 +113,7 @@ def posttraining():
 def reward():
     results = []
     for path in completed(7, "*_[0-9]*"):
-        if "smoke" in path.parent.name or path.parent.name.startswith("20"):
+        if "smoke" in path.parent.name or not path.parent.name.startswith(("exact_", "format_")):
             continue
         cfg = read(path.parent / "config.json")
         row = read(path)["result"]
@@ -171,9 +171,82 @@ def continual():
         save(15, "h100_forgetting.csv", curves)
 
 
+def controls():
+    for path in completed(10, "memory"):
+        cases = read(path)["result"]
+        assert len({(r["method"], r["task"]) for r in cases}) == len(cases) == 80
+        save(10, "h100_memory.csv", cases)
+    path = directory(11) / "outputs/media_h100/image/metrics.json"
+    if path.exists():
+        result = read(path)["result"]
+        photos = read(directory(11) / "data/image.json")
+        credits = {r["file"]: r for r in photos}
+        predictions = result["predictions"]
+        assert len(credits) == len(predictions) == 100 and len(result["timings"]) == 10
+        for row in predictions:
+            item = credits[row["file"]]
+            assert item["label"] == row["expected"]
+            row.update({k: item[k] for k in ("author", "source", "license")})
+        save(11, "h100_classification.csv", predictions)
+        save(11, "h100_retrieval.csv", result["retrieval"])
+        save(11, "h100_timing.csv", result["timings"])
+    for path in completed(13, "sandbox"):
+        cases = read(path)["result"]
+        assert len({(c["mode"], c["task"]) for c in cases}) == len(cases) == 40
+        assert all(c["steps"] <= 6 and c["duplicates"] == 0 for c in cases)
+        save(13, "h100_sandbox.csv", cases)
+    matched = []
+    for path in completed(7, "matched_*"):
+        cfg = read(path.parent / "config.json")
+        r = read(path)["result"]
+        baseline = read(path.parent.with_name(f"exact_{cfg['seed']}") / "metrics.json")["result"]
+        assert r["updates"] == cfg["target_updates"] == baseline["updates"]
+        for arm, result in [("exact", baseline), ("format", r)]:
+            matched.append(dict(seed=cfg["seed"], objective=arm, groups=result["groups"],
+                                updates=result["updates"], **result["after"]))
+    if matched:
+        save(7, "h100_matched.csv", matched)
+    demos = []
+    for path in completed(6, "demo_*"):
+        cfg = read(path.parent / "config.json")
+        by_method = defaultdict(list)
+        for item in (path.parent / "trace.jsonl").read_text(encoding="utf8").splitlines():
+            r = json.loads(item)
+            by_method[r["method"]].append(r)
+        assert len(by_method) == 3 and cfg["example"]
+        for method, r in read(path)["result"].items():
+            cases = by_method[method]
+            assert len(cases) == len({c["id"] for c in cases}) == 60
+            demos.append(dict(seed=cfg["seed"], method=method,
+                              correct=round(next(iter(r["success"].values()))*60),
+                              unparsed=sum(c["prediction"] is None for c in cases),
+                              copied_example=sum(c["prediction"] == 8 for c in cases),
+                              mean_tokens=r["mean_tokens"], mean_s=r["mean_s"]))
+    if demos:
+        save(6, "h100_demo.csv", demos)
+    replay = []
+    for path in completed(15, "sweep_[0-9]*"):
+        if "smoke" in path.parent.name:
+            continue
+        cfg = read(path.parent / "config.json")
+        result = read(path)["result"]
+        baseline = read(path.parent.with_name(f"seed_{cfg['seed']}") / "metrics.json")["result"]
+        assert result["after_a"] == baseline["after_a"]
+        for k in sorted([0, cfg["replay"], *cfg["replay_counts"]]):
+            if k == 0 or k == cfg["replay"]:
+                row = baseline["replay" if k else "sequential"]
+            else:
+                row = result[f"replay_{k}"]
+            replay.append(dict(seed=cfg["seed"], old=k, new=cfg["batch"]-k, a=row["a"],
+                               b=row["b"], forgetting=row["forgetting"]))
+    if replay:
+        save(15, "h100_replay.csv", replay)
+
+
 if __name__ == "__main__":
     posttraining()
     reward()
     context()
     continual()
     diagnostics()
+    controls()

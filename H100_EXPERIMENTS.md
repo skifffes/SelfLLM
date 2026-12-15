@@ -33,8 +33,10 @@ Qwen 采用本地 safetensors 权重。每个目录包含对应配置、分词�
 
 | 周 | 模型 | 版本 |
 |---|---|---|
-| W05 / W06 / W08 / W09 | Qwen/Qwen3-1.7B | `70d244cc86ccca08cf5af4e1e306ecf908b1ad5e` |
+| W05 / W06 / W08 / W09 / W10 / W13 | Qwen/Qwen3-1.7B | `70d244cc86ccca08cf5af4e1e306ecf908b1ad5e` |
 | W07 / W15 | Qwen/Qwen3-0.6B | `c1899de289a04d12100db370d81485cdf75e47ca` |
+
+W11 与 W12 使用 [OpenAI CLIP ViT-B/32](https://huggingface.co/openai/clip-vit-base-patch32/tree/3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268) 和 [Whisper tiny](https://huggingface.co/openai/whisper-tiny/tree/169d4a4341b33bc18d8881c4b69c2e104e1cc0af) 的模型、处理器与分词器文件。分别放入 `weights/clip-vit-base-patch32` 和 `weights/whisper-tiny`。CLIP 的原始权重在本地 PyTorch 2.10 上执行 `python convert_clip.py /path/to/clip-vit-base-patch32` 转为 safetensors。脚本校验指定版本的 SHA-256，仅加载权重。服务器只使用转换结果。Whisper 直接使用官方 safetensors。
 
 在基础队列写入 `stage_logs/status.json` 后，只启动一次扩展队列。它等待基础任务完成后再占用同一张卡，按权重到位顺序穿插模型短测和正式实验。若权重未到位则先做其余扩展组。无可运行任务时只等待文件就绪，不持有 GPU 上下文。
 
@@ -61,6 +63,16 @@ python finish_h100.py --weights-root /path/to/weights --execute
 - W06 每个高难度问题采样三条完整路径，对同一批 token 逐步截取 64、128、192、256、384 个位置。观察严格合规、数值复核和触顶率，单独标注总预算变化。
 - W09 为 60 条资料补入 W01 训练集片段，按实际证据 token 数复核 2K、4K、8K。
 - W05 以原有 10% 污染集合为起点，嵌套扩大污染范围。使用下一条样本答案或统一的 0000 两种错误标签，对照随机错配与集中偏差。只在剩余时间充足时启动新的种子。
+
+## 模型决策与补充对照
+
+追加诊断成功结束后，`python controls_h100.py --weights-root /path/to/weights` 预览剩余任务。加 `--execute` 后依次运行，时间仍从基础队列开始计。脚本不重复运行已创建的输出目录。
+
+- W13 先验证单个沙箱任务，再在同一批 20 个任务上比较固定工作流和模型选择动作。
+- W10 用 SQLite 合成记录复测四种上下文策略，W11 评估 CLIP。先按 [W11](11_mini_multimodal_desk/README.md) 准备图片。语音和视频使用单独入口，不随队列自动读取。
+- W07 重新训练格式奖励分支，每个种子达到对应精确奖励的更新次数就停止。用独立题比较严格分数，同时报告实际采样组数。
+- W06 保持题集、评分器、温度和输出预算，在提示词前增加一个格式示例。该题与答案均不在评测集中。
+- W15 固定每步 32 条、200 次更新，补测 1、2、4、16、24、31、32 条回放。全回放组不接触新任务训练样本。
 
 ## 预算与输出
 

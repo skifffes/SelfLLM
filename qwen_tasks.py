@@ -54,6 +54,12 @@ def answer(text):
     return int(found[1]) if found else None
 
 
+def format_example(method):
+    if method == "direct":
+        return "例如，题目为 5+3 时只返回一行 8，不要公式或解释。"
+    return "例如，题目为 5+3 时输出以下两行，最后一行不得包含其他字符。\n5+3=8\n8"
+
+
 def evaluate(week, folder, model, tok, cfg, trace, deadline):
     core = load(folder / "src/core_reference.py")
     gold = {x["id"]: int(x["answer"]) for x in rows(folder, "answers")}
@@ -67,12 +73,13 @@ def evaluate(week, folder, model, tok, cfg, trace, deadline):
     else:
         methods = [("verify", max(cfg["budgets"]), "只输出最终整数。")]
     for method, count, prompt in methods:
+        prefix = format_example(method) + "\n实际题目：" if week == 6 and cfg.get("example") else ""
         hits = {k: 0 for k in (cfg["budgets"] if week == 7 else [count])}
         total_tokens, elapsed = 0, 0.
         for task in tasks:
             check_time(deadline)
             limit = budget // count if week == 6 else cfg["max_completion"]
-            texts, lengths, seconds = generate(model, tok, task["prompt"] + "。"+prompt, limit,
+            texts, lengths, seconds = generate(model, tok, prefix + task["prompt"] + "。"+prompt, limit,
                                                count, cfg["temperature"], cfg.get("max_prompt"))
             if week == 6:
                 pred = core.vote([answer(text) for text in texts])
@@ -168,6 +175,7 @@ def main():
     parser.add_argument("week", type=int, choices=[5, 6, 7])
     parser.add_argument("--profile", choices=["h100", "4090"], default="h100")
     parser.add_argument("--smoke", action="store_true", help="Check model, generation and adapter backward")
+    parser.add_argument("--example", action="store_true", help="W06 with one format demonstration")
     parser.add_argument("--seed", type=int, help="Training/sampling seed, leaves task data unchanged")
     parser.add_argument("--weights", type=Path, help="Local Qwen3 directory. Omit for preview.")
     args = parser.parse_args()
@@ -178,6 +186,10 @@ def main():
         cfg["seed"] = args.seed
     if args.week == 5:
         cfg["branch_isolation"] = "independent_base_copies"
+    if args.example:
+        if args.week != 6:
+            parser.error("--example requires W06")
+        cfg["example"] = True
     if args.weights is None:
         print(json.dumps(cfg, indent=2))
         return
@@ -212,7 +224,8 @@ def main():
             assert torch.isfinite(loss) and any(p.grad is not None for p in adapter.parameters())
         print("Model smoke passed", env, lengths)
         return
-    output = folder / "outputs" / ("qwen_" + args.profile) / time.strftime("%Y%m%d_%H%M%S")
+    name = f"demo_{cfg['seed']}" if args.example else time.strftime("%Y%m%d_%H%M%S")
+    output = folder / "outputs" / ("qwen_" + args.profile) / name
     output.mkdir(parents=True, exist_ok=False)
     dump(output / "config.json", dict(cfg, environment=env))
     with (output / "trace.jsonl").open("w", encoding="utf8") as trace:

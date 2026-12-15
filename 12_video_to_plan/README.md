@@ -8,6 +8,30 @@
 
 只测确定性动作状态机。未读取真实视频、未运行 ASR 或视觉模型，也不连接实体设备。真实采样时须记录视频来源、时间戳与标注。
 
+## 真实视频入口
+
+[media_h100.py](../media_h100.py) 只读取明确列入本周 `data/video.json` 的 10 段本地视频。自录视频每段 15–30 秒、固定帧率，文件相对本周 `data/`。清单为 JSON 数组，单条记录示例适用于一段 20 秒的视频。
+
+```json
+{
+  "file": "clips/01.mp4",
+  "license": "self-recorded",
+  "events": [
+    {"label": "open", "start": 1, "end": 5, "caption": "an open box"},
+    {"label": "place", "start": 6, "end": 10, "caption": "a hand puts a book in a box"},
+    {"label": "close", "start": 12, "end": 18, "caption": "a closed box"}
+  ]
+}
+```
+
+事件标注用秒作单位，左闭右开，要求按时间顺序列出 3–5 个不同事件。每段分别以 1 fps、2 fps 和等距 4、8、16 帧取样，CLIP 在事件描述和空闲场景中选最高分。对每组同时记录标注轨迹、预测轨迹、预测逆序时状态机输出的下一目标。采样缺失和识别错误分开检查。这里只测视觉与离线动作计划，音频转录入口见 [W11](../11_mini_multimodal_desk/README.md)。
+
+```bash
+python media_h100.py video --weights-root /path/to/weights
+```
+
+帧时刻按帧号和帧率估算，变帧率视频需要先转为固定帧率。
+
 ## 动手练习
 
 编辑 [src/core.py](src/core.py)。从按时间排列的观测值中依次匹配目标序列，允许插入无关帧。返回下一目标，全部完成时返回 None。
