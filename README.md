@@ -3,12 +3,12 @@
 一套「读论文 → 写最小复现 → 做对照实验 → 写失败分析」的 16 周 LLM 全生命周期实践仓库。
 正式 GPU 实验固定使用单张 H100 80GB，RTX 4090 只作手动备用。CPU 离线实验、本机 5060 调试和正式结果分开保存。W01/W02 沿用原入口，W03–W16 在根目录统一运行。
 
-**[H100 实测与图表](reports/h100_baseline.md)** · [离线验证](reports/offline_20261215.md) · [单卡执行方案](H100_EXPERIMENTS.md) · [启动脚本](stage_h100.py)
+**[第一阶段总报告](reports/stage01.md)** · [基础实验与图表](reports/h100_baseline.md) · [离线验证](reports/offline_20261215.md) · [单卡执行方案](H100_EXPERIMENTS.md) · [启动脚本](stage_h100.py)
 
 - 计划原文：[`LLM_Atlas_16周计划与论文目录对齐_V3.html`](./LLM_Atlas_16周计划与论文目录对齐_V3.html)（离线可开，含 137 篇文献目录与进度勾选）
 - 主线：数据 → 预训练 → 后训练 → 推理服务 → 感知与行动 → 反馈与改进
 
-[W03 语料与等计算量对照](03_micro_scaling_mixture/reports/h100_extended.md) · [W04 速度与显存](04_mini_train_profiler/reports/h100_extended.md) · [W07 候选判分](07_verifier_arena/README.md)
+[W03 语料与等计算量对照](03_micro_scaling_mixture/reports/h100_extended.md) · [W04 速度与显存](04_mini_train_profiler/reports/h100_extended.md) · [W05 噪声对照](05_tiny_adapter_lora/README.md) · [W07 候选判分](07_verifier_arena/README.md) · [W15 遗忘实验 Notebook](15_four_layer_update/continual_learning.ipynb)
 
 ## 目录总览
 
@@ -21,7 +21,7 @@
 | W05 | [`05_tiny_adapter_lora`](./05_tiny_adapter_lora) | Tiny Adapter（1.7B LoRA + 数据消融） | POSTTRAIN · P0 | 训练配置/Adapter + held-out 测试表 + 失败分析 | 独立 LoRA 对照已跑 3 个种子 |
 | W06 | [`06_reasoning_arena`](./06_reasoning_arena) | Reasoning Arena | REASON · P0 | 评测 JSONL + Accuracy/Token/Latency 图 + 错误归因 | 3 策略 × 60 题 × 3 种子 |
 | W07 | [`07_verifier_arena`](./07_verifier_arena) | Verifier Arena | REASON · P0 | Verifier 单测 + pass@N 曲线 + 投机案例 | 候选采样与两种奖励已实测 |
-| W08 | [`08_context_serving_bench`](./08_context_serving_bench) | Context & Serving Bench | SERVE · P1 | 可复现 Benchmark + Latency/VRAM + 位置准确率图 | 单层内核与整模型 600 次测量 |
+| W08 | [`08_context_serving_bench`](./08_context_serving_bench) | Context & Serving Bench | SERVE · P1 | 可复现 Benchmark + Latency/VRAM + 位置准确率图 | 单层内核、整模型 600 次测速、450 次位置复测 |
 | W09 | [`09_paper_rag`](./09_paper_rag) | Paper RAG | RETRIEVE · P1 | 索引 + Retrieval/Answer 评测 + 引用样例 | 30 题 Qwen 生成与引用已核对 |
 | W10 | [`10_memory_vault`](./10_memory_vault) | Memory Vault | MEMORY · P1 | SQLite + memory CRUD + 20 题测试报告 | 20 例离线通过，已测 4 组模型输入 |
 | W11 | [`11_mini_multimodal_desk`](./11_mini_multimodal_desk) | Mini Multimodal Desk | MULTIMODAL · P0 | 可运行 demo + 误差样例 + 耗时/显存记录 | CLIP 96/100，待自录音频 |

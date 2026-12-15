@@ -2,7 +2,7 @@
 
 2026-12-15 更新。首选 8 卡节点上的一张空闲 H100 80GB。备用设备是单张 RTX 4090，只有显式选择后才会使用。本地 5060 和 CPU 用于调试与离线验证。
 
-[16 周目录](README.md) · [三种子基础结果](reports/h100_baseline.md) · [离线实验](reports/offline_20261215.md)
+[16 周目录](README.md) · [第一阶段实测](reports/stage01.md) · [三种子基础结果](reports/h100_baseline.md) · [离线实验](reports/offline_20261215.md)
 
 ## 目录与环境
 
@@ -86,4 +86,4 @@ python finish_h100.py --weights-root /path/to/weights --execute
 
 已完成组的指标保存在各周 `outputs/`，控制台记录和阶段状态位于 `stage_logs/`。中断后从未完成的组重新开始，不支持恢复一半的优化器状态。若最后的 controls_h100.py 中断，确认原进程已退出，保留失败日志和未完成的输出到其他目录，在原执行命令增加 `--start-at <active.json 中的任务名>` 即可从该组重跑。保留完整输出在个人目录，仓库只提交去除私人路径后的配置、指标和图表。
 
-在包含已完成输出的项目目录中执行 `python summarize_study.py` 汇总 W03/W04 扩展结果。执行 `python summarize_qwen.py` 汇总已完成的模型级指标，W05 只取独立基座复跑。
+在包含已完成输出的项目目录中执行 `python summarize_study.py` 汇总 W03/W04 扩展结果。执行 `python summarize_qwen.py` 汇总已完成的模型级指标，W05 只取独立基座复跑。数据、输入清单和模型不入库，重新汇总图片评测时需保留准备阶段的 `11_mini_multimodal_desk/data/image.json`。运行 `python plot_qwen.py` 可从已提交的 CSV 重画 W05、W06、W08、W15 图表。

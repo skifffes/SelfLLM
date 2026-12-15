@@ -1,0 +1,7 @@
+seed,objective,groups,updates,correct,formatted,count,mean_tokens
+1337,exact,100,9,5,8,40,10.8
+1337,format,36,9,5,9,40,10.6
+2026,exact,100,12,5,9,40,10.6
+2026,format,50,12,5,10,40,10.4
+3407,exact,100,17,5,11,40,10.2
+3407,format,53,17,5,11,40,10.2

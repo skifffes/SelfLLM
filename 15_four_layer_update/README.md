@@ -30,6 +30,12 @@ python continual_qwen.py --weights /path/to/Qwen3-0.6B --smoke
 
 [各阶段分数](reports/h100_continual.csv) · [每 25 步评测](reports/h100_forgetting.csv)
 
+## 需要回放多少条旧样本？
+
+[可离线运行的 Notebook](continual_learning.ipynb) 从已提交的表格复算遗忘量，比较记忆过滤、提示示例、程序重试和 LoRA 四种变更。无需加载模型。重新训练时在原命令加 `--sweep`，对三个种子分别执行，最终汇总包含前述两组在内的 9 档设置。
+
+[每批回放数量扫描](reports/h100_replay.csv) 中，1/32 回放时 A、B 平均为 99.28%、100%，但最差种子的 A 只有 97.85%。每批换成 31 条旧样本，B 只剩 1 条新样本可用，B 平均降到 78.71%。32 条全回放保住 A，B 得分为 0。单看遗忘量会把拒绝学习新任务也算成好结果。
+
 ## 动手练习
 
 编辑 [src/core.py](src/core.py)。给定已见序列 history、上限 k 和 random.Random 实例 rng，返回无放回抽样列表，最多 k 个且不修改输入。负 k 抛 ValueError。
