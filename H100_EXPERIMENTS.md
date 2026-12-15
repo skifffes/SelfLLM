@@ -52,7 +52,7 @@ python continue_h100.py --weights-root /path/to/weights
 python finish_h100.py --weights-root /path/to/weights --execute
 ```
 
-按顺序进行 [论文检索与生成](09_paper_rag/README.md)、[双任务 LoRA](15_four_layer_update/README.md) 和 [HF 单卡推理](08_context_serving_bench/README.md)。最后一项逐个长度比较 eager、SDPA 的缓存开关，写入逐条延迟和准确率记录。各项先短测，子进程独立退出后才会开始下一项。
+按顺序进行 [可验证奖励对照](07_verifier_arena/README.md)、[论文检索与生成](09_paper_rag/README.md)、[双任务 LoRA](15_four_layer_update/README.md) 和 [HF 单卡推理](08_context_serving_bench/README.md)。最后一项逐个长度比较 eager、SDPA 的缓存开关，写入逐条延迟和准确率记录。各项先短测，子进程独立退出后才会开始下一项。
 
 ## 预算与输出
 

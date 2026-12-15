@@ -13,6 +13,13 @@ from continue_h100 import run
 def jobs(weights):
     small = str(weights / "Qwen3-0.6B")
     medium = str(weights / "Qwen3-1.7B")
+    for seed in (1337, 2026, 3407):
+        for objective in ("exact", "format"):
+            cmd = ["reward_qwen.py", "--weights", small, "--objective", objective, "--seed", str(seed)]
+            label = f"w07_{objective}_{seed}"
+            if seed == 1337:
+                yield label + "_smoke", [*cmd, "--smoke"], 10
+            yield label, cmd, 30
     for name, entry, model in [("w09", "rag_qwen.py", medium), ("w15", "continual_qwen.py", small)]:
         command = [entry, "--weights", model]
         yield name + "_smoke", [*command, "--smoke"], 10
