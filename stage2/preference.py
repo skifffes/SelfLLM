@@ -42,6 +42,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("seed", type=int)
     p.add_argument("--check", action="store_true")
+    p.add_argument("--mixed",action="store_true")
     args = p.parse_args()
     import torch
     import torch.nn.functional as F
@@ -49,8 +50,13 @@ def main():
     base, tok, env = qwen(seed=args.seed)
     cfg = dict(**env, examples=8 if args.check else 1000, rank=8, alpha=16, accum=8, beta=.1, corruption_lr=2e-4,
                repair_lr=2e-5, check=args.check, max_length=1024, max_gen=64)
-    out = folder(5, "check" if args.check else f"preference_{args.seed}", cfg)
+    prefix = "mixed" if args.mixed else "preference"
+    cfg["templates"] = 4 if args.mixed else 1
+    out = folder(5, "check" if args.check else f"{prefix}_{args.seed}", cfg)
     noisy, repair, tests = example_set()
+    if args.mixed:
+        from .extensions import varied
+        repair, tests = varied(repair, tests)
     if args.check:
         noisy, repair = noisy[:8], repair[:8]
         tests = {k:v[:1] for k,v in tests.items()}
@@ -125,7 +131,14 @@ def main():
     start = time.monotonic()
     result = []
     with (out/"trace.jsonl").open("w",encoding="utf8") as trace:
-        train("corrupt",noisy)
+        if args.mixed and not args.check:
+            from safetensors.torch import load_file
+            original = out.parent/f"preference_{args.seed}"
+            saved = load_file(original/"corrupt/adapter_model.safetensors")
+            set_peft_model_state_dict(model,saved)
+            assert all(torch.equal(v.cpu(),saved[k]) for k,v in get_peft_model_state_dict(model).items())
+        else:
+            train("corrupt",noisy)
         evaluate("corrupt")
         snapshot = {k:v.detach().clone() for k,v in get_peft_model_state_dict(model).items()}
         reference = copy.deepcopy(model).eval().requires_grad_(False)
@@ -138,6 +151,13 @@ def main():
             evaluate(method)
             if not args.check:
                 model.save_pretrained(out/method)
+        if args.mixed and not args.check:
+            tests = dict(fresh=tests["fresh"])
+            for method in ("sft","dpo"):
+                saved = load_file(original/method/"adapter_model.safetensors")
+                set_peft_model_state_dict(model,saved)
+                assert all(torch.equal(v.cpu(),saved[k]) for k,v in get_peft_model_state_dict(model).items())
+                evaluate("single_"+method)
     finish(out,result,start)
 
 

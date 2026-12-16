@@ -91,13 +91,25 @@ def language():
     profiles, repairs, search, rewards, static, revisions = [], [], [], [], [], []
     for _, r in runs(4):
         profiles.append(r["result"])
+    paired = []
     for path,r in runs(5):
+        if path.name.startswith("order_"):
+            paired.extend(r["result"])
+            continue
         seed = read(path/"config.json")["seed"]
-        repairs.extend(dict(seed=seed, **x) for x in r["result"])
+        for x in r["result"]:
+            label=x["method"]
+            templates = 4 if path.name.startswith("mixed_") and not label.startswith("single_") else 1
+            if label=="corrupt":
+                templates = 0
+                if path.name.startswith("mixed_") and x["split"]!="fresh":
+                    continue
+            repairs.append(dict(seed=seed,templates=templates,**dict(x,method=label.removeprefix("single_"))))
+    save("order",paired)
     for path,r in runs(6):
         seed = read(path/"config.json")["seed"]
         for group,items in subset(r["result"],"suite","level"):
-            search.append(dict(seed=seed,**group,n=len(items),**totals(items,"direct","tree","checked",
+            search.append(dict(seed=seed,demo=path.name.startswith("demo_"),**group,n=len(items),**totals(items,"direct","tree","checked",
                      "accepted","passed_root","direct_tokens","tree_tokens","direct_seconds","tree_seconds")))
     for path,r in runs(7):
         cfg = read(path/"config.json")
@@ -105,9 +117,12 @@ def language():
         with (path/"trace.jsonl").open(encoding="utf8") as f:
             training = [x for x in map(json.loads,f) if x["phase"]=="train"]
         assert len(training)==info["groups"]
+        with (path/"trace.jsonl").open(encoding="utf8") as f:
+            trace = list(map(json.loads,f))
         for phase in ("before","after"):
-            rewards.append(dict(seed=cfg["seed"],method=cfg["method"],phase=phase,n=info["n"],
-                    **info[phase],groups=info["groups"],updates=info["updates"],
+            copied = sum(x["output"].strip()=="73,68" for x in trace if x["phase"]==phase)
+            rewards.append(dict(seed=cfg["seed"],warm=cfg.get("warm_start",False),method=cfg["method"],phase=phase,n=info["n"],
+                    **info[phase],copied_demo=copied,groups=info["groups"],updates=info["updates"],
                     train_tokens=sum(x["tokens"] for x in training)))
     for _,r in runs(8):
         static.extend(r["result"])

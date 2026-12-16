@@ -105,7 +105,7 @@ python -m stage2.final_eval show
 
 ```bash
 set -e
-for phase in scaling core systems regularization ablation; do
+for phase in scaling core systems regularization ablation followup diversity order; do
     python -m stage2.run "$phase" --execute
 done
 ```
@@ -115,8 +115,10 @@ done
 - systems 包含检索路由、版本记忆、沙箱与策略评估、视觉问答、全参显存对照和新旧知识冲突。
 - regularization 在 25.6M、1∶1 配比下单独改变 dropout 或权重衰减。
 - ablation 沿用 W03 的字节级数据与模型设置，补做 W02 位置编码与掩码消融，输出放在 W03 的同一实验目录。
+- followup 保留首次结果，增加三项解释失败原因的对照。W05 从同一个已保存的污染适配器出发，保持训练标签不变，换用四种提示。W06 尝试格式示例。W07 先用独立生成的 1,000 道题做监督学习，再应用两种奖励。
+- diversity 用 W01 另外五本英文书替换每批 25%、50%、75% 的样本。原有两本书等比例，验证集不变。order 将 W05 同一道题中的字段顺序交换再测，依赖前面保存的适配器。
 - W16 独立集已使用一次。仅查看 [已冻结结果](16_mini_evolution_v2/reports/stage02_study.md)，终测不在训练队列中。
 
-五个队列共享从 scaling 启动时计时的 270 分钟预算与单卡文件锁。每项成功后在 `stage_logs` 写入同名 .done 文件。中断后先检查日志与当前 GPU 占用，将失败任务的未完成目录单独存档，再从同一阶段启动。程序跳过已完成项，不延长时间。输出保存在各周 `outputs/stage02` 下。
+各队列共享从 scaling 启动时计时的 270 分钟预算与单卡文件锁。每项成功后在 `stage_logs` 写入同名 .done 文件。中断后先检查日志与当前 GPU 占用，将失败任务的未完成目录单独存档，再从同一阶段启动。程序跳过已完成项，不延长时间。输出保存在各周 `outputs/stage02` 下。
 
 运行 `python -m stage2.summarize` 从完成的任务提取汇总表，排除短测与模型原文。运行 `python -m stage2.plots` 绘制曲线，重画注意力热图还需要保留原始的 attn 文件。

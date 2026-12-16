@@ -41,6 +41,7 @@ def main():
     parser.add_argument("seed",type=int)
     parser.add_argument("method",choices=["outcome","process"])
     parser.add_argument("--check",action="store_true")
+    parser.add_argument("--warm",action="store_true")
     args=parser.parse_args()
     import torch
     import torch.nn.functional as F
@@ -49,7 +50,9 @@ def main():
     cfg=json.loads((directory(7)/"config.json").read_text(encoding="utf8"))["target"]
     config=dict(**env,method=args.method,temperature=1.,groups=4 if args.check else 100,candidates=cfg["group_size"],
                 max_new_tokens=cfg["max_completion"],lr=1e-5,rank=8,alpha=16)
-    out=folder(7, "check" if args.check else f"{args.method}_{args.seed}",config)
+    prefix="warm_" if args.warm else ""
+    config["warm_start"]=args.warm
+    out=folder(7, "check" if args.check else f"{prefix}{args.method}_{args.seed}",config)
     adapter=get_peft_model(base,LoraConfig(task_type="CAUSAL_LM",r=8,lora_alpha=16,
         target_modules=["q_proj","v_proj"], lora_dropout=0.)).eval()
     params=[p for p in adapter.parameters() if p.requires_grad]
@@ -86,6 +89,10 @@ def main():
 
     start=time.monotonic()
     with (out/"trace.jsonl").open("w",encoding="utf8") as trace:
+        if args.warm:
+            from .extensions import warm_start
+            warm_start(adapter,tok,params,trace,args.check)
+            torch.manual_seed(args.seed)
         before=evaluate("before")
         updates=0
         for index,problem in enumerate(train,1):

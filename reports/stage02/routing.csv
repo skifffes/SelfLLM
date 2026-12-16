@@ -1,0 +1,9 @@
+method,supplied,n,correct,decision_ok,invalid,lookup,generated,seconds
+always,False,30,8,30,0,30,552,8.913316
+always,True,30,23,0,0,30,414,6.6990179
+model,False,30,2,7,0,7,226,3.739514
+model,True,30,14,19,0,11,310,5.6242686
+never,False,30,0,0,0,0,60,1.0255018
+never,True,30,11,30,0,0,148,2.4181969
+rule,False,30,8,30,0,30,552,8.913316
+rule,True,30,11,30,0,0,148,2.4181969

@@ -1,0 +1,4 @@
+method,n,correct,invalid,stale,generated,seconds
+example,20,18,0,0,70,1.1441455
+filtered,20,2,18,0,165,3.1733928
+sql_template,20,20,0,0,0,0

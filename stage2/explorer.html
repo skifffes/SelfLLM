@@ -1,9 +1,9 @@
 <section class="panel" aria-label="训练曲线对照">
 <div class="filters">
 <label>模型参数<select id="width"><option value="320">7.64M</option><option value="512" selected>25.61M</option><option value="640">49.73M</option></select></label>
-<label>语料 A 占比<select id="ratio"><option value="25">25%</option><option value="50" selected>50%</option><option value="75">75%</option></select></label>
+<label>A 在原语料中占比<select id="ratio"><option value="25">25%</option><option value="50" selected>50%</option><option value="75">75%</option></select></label>
 <label>训练种子<select id="seed"><option>1337</option><option>2026</option><option>3407</option></select></label>
-<label>训练设置<select id="mode"><option value="curve">基线</option><option value="drop10">Dropout 0.1</option><option value="drop20">Dropout 0.2</option><option value="decay">衰减 0.1</option></select></label>
+<label>训练设置<select id="mode"><option value="curve">基线</option><option value="drop10">Dropout 0.1</option><option value="drop20">Dropout 0.2</option><option value="decay">衰减 0.1</option><option value="extra25">新语料 25%</option><option value="extra50">新语料 50%</option><option value="extra75">新语料 75%</option></select></label>
 </div>
 <div class="key"><span style="color:#2256ad">● 验证损失</span><span style="color:#ac4319">● 当前训练批损失</span></div>
 <svg id="chart" viewBox="0 0 660 270" role="img" aria-label="按训练步数显示每字节交叉熵"></svg>

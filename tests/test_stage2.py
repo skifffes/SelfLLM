@@ -23,7 +23,7 @@ from stage2.vision import sequences
 
 class Design(unittest.TestCase):
     def test_queue(self):
-        plans=[j for phase in ("scaling","core","systems","regularization","ablation") for j in jobs(phase)]
+        plans=[j for phase in ("scaling","core","systems","regularization","ablation","followup","diversity","order") for j in jobs(phase)]
         self.assertEqual(len(plans),len(set(j[0] for j in plans)))
         self.assertEqual(len(list(jobs("scaling"))),27)
         for _,cmd,_ in plans:
@@ -35,6 +35,30 @@ class Design(unittest.TestCase):
         self.assertTrue(all(x["answer"]!=x["rejected"] for x in b))
         new={x["answer"] for x in b}
         self.assertTrue(all(x["answer"] not in new for group in tests.values() for x in group))
+
+    def test_extensions(self):
+        from stage2.extensions import varied,supervised
+        train, repair, tests=example_set()
+        mixed, all_tests=varied(repair,tests)
+        self.assertEqual(len(mixed),1000)
+        self.assertEqual(len(all_tests["fresh"]),100)
+        self.assertEqual(sum(a==b for a,b in zip(mixed,repair)),250)
+        self.assertEqual([(a["answer"],a["rejected"]) for a in repair],
+                         [(a["answer"],a["rejected"]) for a in mixed])
+        known={r["answer"] for r in train+repair+tests["original"]+tests["shifted"]}
+        self.assertTrue(all(r["answer"] not in known for r in all_tests["fresh"]))
+        from stage2.order import swap, label
+        for split in ("shifted","fresh"):
+            for item in all_tests[split]:
+                swapped=swap(item,split)
+                self.assertNotEqual(swapped["prompt"],item["prompt"])
+                self.assertEqual(item,swap(swapped,split))
+                self.assertEqual(label(item["answer"],swapped),"correct")
+        warm=set(supervised())
+        self.assertEqual(len(warm),1000)
+        for seed in [1337,2026,3407]:
+            a,b=problems(seed)
+            self.assertTrue(warm.isdisjoint(a+b))
 
     def test_dpo(self):
         import torch

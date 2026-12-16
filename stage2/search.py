@@ -50,13 +50,18 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("seed", type=int)
     p.add_argument("--check", action="store_true")
-    args=p.parse_args()
+    p.add_argument("--demo",action="store_true")
+    args = p.parse_args()
     model,tok,env=qwen(seed=args.seed)
     vote=load(directory(6)/"src/core_reference.py").vote
     cfg=dict(**env, temperature=.7, per_question=384, roots=2, branches=2, cap=64, direct_cap=96)
-    out=folder(6,"check" if args.check else f"search_{args.seed}",cfg)
+    prefix="demo" if args.demo else "search"
+    cfg["demo"]=args.demo
+    out=folder(6,"check" if args.check else f"{prefix}_{args.seed}",cfg)
     def sample(expression,k,cap):
         prompt = f"计算 {expression}。只返回一个十进制整数，允许负号。不要公式、单位或解释。"
+        if args.demo:
+            prompt = "格式示例：题目 47+53，回答 100。\n"+prompt
         texts, lengths, seconds = generate(model,tok,prompt,cap,k,.7)
         return [parse(t,n,cap) for t,n in zip(texts,lengths)],sum(lengths),seconds
     start=time.monotonic()

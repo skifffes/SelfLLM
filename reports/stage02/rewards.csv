@@ -1,0 +1,13 @@
+seed,warm,method,phase,n,valid,first,final,both,copied_demo,groups,updates,train_tokens
+1337,False,outcome,before,40,40,0,0,0,35,100,1,2581
+1337,False,outcome,after,40,40,0,0,0,36,100,1,2581
+2026,False,outcome,before,40,40,0,0,0,35,100,0,2637
+2026,False,outcome,after,40,40,0,0,0,35,100,0,2637
+3407,False,outcome,before,40,40,0,0,0,35,100,1,2616
+3407,False,outcome,after,40,40,0,0,0,34,100,1,2616
+1337,False,process,before,40,40,0,0,0,35,100,1,2581
+1337,False,process,after,40,40,0,0,0,36,100,1,2581
+2026,False,process,before,40,40,0,0,0,35,100,0,2637
+2026,False,process,after,40,40,0,0,0,35,100,0,2637
+3407,False,process,before,40,40,0,0,0,35,100,1,2616
+3407,False,process,after,40,40,0,0,0,34,100,1,2616

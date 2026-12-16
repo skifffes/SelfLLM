@@ -31,6 +31,19 @@ def plan(phase):
         for seed in SEEDS:
             for mode in ("drop10","drop20","decay"):
                 yield f"{mode}_{seed}",["scaling",seed,50,512,mode],12
+    elif phase=="order":
+        for seed in SEEDS:
+            yield f"order_{seed}",["order",seed],15
+    elif phase=="diversity":
+        for seed in SEEDS:
+            for mode in ("extra25","extra50","extra75"):
+                yield f"{mode}_{seed}",["scaling",seed,50,512,mode],12
+    elif phase=="followup":
+        for seed in SEEDS:
+            for method in ("outcome","process"):
+                yield f"warm_{method}_{seed}",["process_reward",seed,method,"--warm"],15
+            yield f"demo_{seed}",["search",seed,"--demo"],15
+            yield f"mixed_{seed}",["preference",seed,"--mixed"],30
     elif phase=="ablation":
         for seed in SEEDS:
             for mode in ("baseline","no_pos","no_mask"):

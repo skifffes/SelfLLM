@@ -7,6 +7,26 @@ import time
 from atlas import directory, dump, load
 
 
+EXTRA = ["pg98","pg1661","pg84","pg74","pg11"]
+
+
+def expand(train, val, cfg, env, percent):
+    import torch
+    import minigpt_lab as lab
+    extra, _ = lab.corpus(dict(cfg, sources=EXTRA), env)
+    joined = torch.cat(extra)
+    # Any 256-byte exact match contains at least one aligned 128-byte block.
+    holdout = [bytes(pool.tolist()) for pool in val]
+    raw = bytes(joined.tolist())
+    for block in range(0,len(raw)-127,128):
+        if any(raw[block:block+128] in doc for doc in holdout):
+            raise ValueError("Review possible validation overlap")
+    cfg.update(extra_sources=EXTRA,extra_percent=percent)
+    n = cfg["batch"]*percent//100
+    count = (cfg["batch"]-n)//2
+    return [*train,joined], (count,count,n)
+
+
 def main():
     import torch
     import minigpt_lab as lab
@@ -16,12 +36,18 @@ def main():
     cfg = json.loads((folder/"config.json").read_text(encoding="utf8"))["profiles"]["h100"]
     cfg.update(profile="h100", seed=seed, steps=12000, eval_interval=200, log_every=200)
     settings = {"curve":(0.,.01), "drop10":(.1,.01), "drop20":(.2,.01), "decay":(0.,.1)}
-    cfg["dropout"],cfg["weight_decay"] = settings[mode]
+    if mode in ("extra25","extra50","extra75"):
+        cfg["dropout"],cfg["weight_decay"] = settings["curve"]
+    else:
+        cfg["dropout"],cfg["weight_decay"] = settings[mode]
     shape, = [s for s in cfg["shapes"] if s[1] == width]
     counts = load(folder/"src/core_reference.py").mixture(cfg["batch"], ratio/100)
     env = {}
     device = lab.device_for("h100", env)
     train, val = lab.corpus(cfg, env)
+    if mode.startswith("extra"):
+        assert ratio==50 and width==512
+        train,counts = expand(train,val,cfg,env,int(mode[5:]))
     env.update(train_bytes=[len(x) for x in train], val_bytes=[len(x) for x in val])
     out = folder/"outputs/stage02"/f"{mode}_{seed}_{ratio}_{width}"
     out.mkdir(parents=True, exist_ok=True)
