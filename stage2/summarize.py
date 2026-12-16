@@ -63,12 +63,14 @@ def pretraining():
                                    all_ce=losses[row["step"]], **row))
             continue
         mode = path.name.split("_")[0]
-        meta = dict(mode=mode,seed=r["seed"],ratio=r["ratio"],width=r["width"],parameters=r["parameters"])
+        extra_percent=int(mode[5:]) if mode.startswith("extra") else 0
+        meta = dict(mode=mode,seed=r["seed"],ratio=r["ratio"],extra_percent=extra_percent,
+                    width=r["width"],parameters=r["parameters"])
         for x in curve:
             trajectories.append(dict(**meta,step=int(x["step"]),train_loss=float(x["train_loss"]),
                             val_a=float(x["val_a"]),val_b=float(x["val_b"]),val_loss=losses[int(x["step"])]))
         best = min(losses,key=losses.get)
-        comparisons.append(dict(**meta,stage1=refs[r["seed"],r["tag"]],at_1200=losses[1200],
+        comparisons.append(dict(**meta,stage1=refs[r["seed"],r["tag"]] if mode=="curve" else None,at_1200=losses[1200],
                     best_step=best,best_loss=losses[best],at_12000=losses[12000],tokens=r["train_tokens"],
                     flops=r["estimated_flops"],step_ms=r["step_ms"],peak_mib=r["peak_mib"]))
         for att in sorted(path.glob("attn_*.json")):
@@ -115,10 +117,9 @@ def language():
         cfg = read(path/"config.json")
         info = r["result"]
         with (path/"trace.jsonl").open(encoding="utf8") as f:
-            training = [x for x in map(json.loads,f) if x["phase"]=="train"]
-        assert len(training)==info["groups"]
-        with (path/"trace.jsonl").open(encoding="utf8") as f:
             trace = list(map(json.loads,f))
+        training = [x for x in trace if x["phase"]=="train"]
+        assert len(training)==info["groups"]
         for phase in ("before","after"):
             copied = sum(x["output"].strip()=="73,68" for x in trace if x["phase"]==phase)
             rewards.append(dict(seed=cfg["seed"],warm=cfg.get("warm_start",False),method=cfg["method"],phase=phase,n=info["n"],

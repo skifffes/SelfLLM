@@ -49,8 +49,18 @@ def markdown(weeks):
              "[课程总览](../../README.md) · [交互曲线](index.html) · [复现步骤](../../H100_EXPERIMENTS.md#第二阶段)",
              "在本地打开 index.html 可以切换训练配置和步数。GitHub 页面直接显示下列结果。每组数据的详细口径见对应实验脚本。",
              "重复运行采用种子 1337、2026、3407。同一套保留题上的重复评测按运行次数合计，不能当作等量的独立题目。时延不含排队和网络时间，吞吐按批次统计。原始素材、逐题模型文本和权重保存在个人目录。"]
+    parts.append("W03 表中 ratio 指 A 在原有两本书中的百分比，extra_percent 指引入的五本书占所有训练样本的百分比。stage1 仅填写有直接对照的基线。best_loss 是单次运行的最低点，图上标记的是三条曲线先平均再取最低点。")
     if (DEST/"timing.csv").is_file():
-        parts.append("[单卡运行时间表](timing.csv)")
+        with (DEST/"timing.csv").open(encoding="utf8") as f:
+            timing = list(csv.DictReader(f))
+        from datetime import datetime
+        start = datetime.fromisoformat(timing[0]["start"])
+        end = datetime.fromisoformat(timing[-1]["end"])
+        minutes = int((end-start).total_seconds()//60)
+        tests = sum(int(r["check"]) for r in timing)
+        parts.append(f"单卡队列从北京时间 {start:%H:%M:%S} 跑到 {end:%H:%M:%S}，约 {minutes//60} 小时 {minutes%60} 分钟。"
+                     f"共 {len(timing)-tests} 项正式任务和 {tests} 项短测，串行执行。W01 和 W16 在队列外使用 CPU。"
+                     "详见[运行时间表](timing.csv)。")
     for number,row in sorted(weeks.items(),key=lambda x:int(x[0])):
         n=int(number)
         parts.extend([f'## W{n:02} · {row["title"]}',row["summary"],row["detail"]])
@@ -96,6 +106,8 @@ def site(weeks):
                 for seed in (1337,2026,3407):
                     assert len(curves[f"curve/{width}/{ratio}/{seed}"])==60
     template = Path(__file__).with_name("page.html").read_text(encoding="utf8")
+    if (DEST/"timing.csv").is_file():
+        template = template.replace('<a href="#top">','<a href="timing.csv">运行时间表</a>　<a href="#top">')
     output = template.replace("@nav","".join(nav)).replace("@cards","\n".join(cards))
     output = output.replace("@atlas",next(ROOT.glob("LLM_Atlas*.html")).name).replace("@curves",json.dumps(curves,separators=(",",":")))
     (DEST/"index.html").write_text(output,encoding="utf8",newline="\n")

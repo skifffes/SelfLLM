@@ -89,6 +89,57 @@ def grid(name,rows,groups,labels,keys,axes_names,headings,field):
     export(fig,name)
 
 
+def order_plot():
+    data = table("order")
+    fig,axes = plt.subplots(1,2,figsize=(10,4),layout="constrained",sharex=True)
+    settings = [("0","corrupt"),("1","sft"),("4","sft"),("1","dpo"),("4","dpo")]
+    for ax,split,title in zip(axes,["shifted","fresh"],["A   /   Order and product IDs","B   /   New field names"]):
+        for j,(n,mode) in enumerate(settings):
+            cases=[x for x in data if x["split"]==split and x["templates"]==n and x["method"]==mode]
+            assert len(cases)==3
+            scores=[mean_count(cases,k) for k in ("order_first","product_first")]
+            ax.plot(scores,[j,j],color="#b7c5d7",lw=3,zorder=1)
+            for i,(color,label) in enumerate(zip([BLUE,ORANGE],["Order first","Product first"])):
+                ax.scatter(scores[i],j,s=80 if i==0 else 32,c=color,label=label if j==0 else None,zorder=2+i)
+        ax.set_yticks(range(5),["Corrupted","SFT / 1","SFT / 4","DPO / 1","DPO / 4"])
+        ax.set(xlabel="Correct (%)",xlim=(-3,103),ylim=(4.5,-.5))
+        ax.set_title(title)
+        ax.grid(axis="x",alpha=.25)
+    axes[0].legend(ncol=2,loc="lower center",bbox_to_anchor=(.5,-.36))
+    export(fig,"order")
+
+
+def mean_count(cases,key):
+    return 100*sum(int(r[key]) for r in cases)/sum(int(r["n"]) for r in cases)
+
+
+def overfit():
+    data = [r for r in table("curves") if r["width"]=="512" and r["ratio"]=="50"]
+    fig,axes = plt.subplots(1,2,figsize=(10,4),layout="constrained",sharey=True)
+    steps = np.arange(200,12001,200)
+    for ax, variants, labels, title in zip(axes,
+            [("curve","drop10","drop20","decay"),("curve","extra25","extra50","extra75")],
+            [("Baseline","Dropout 0.10","Dropout 0.20","Decay 0.10"),("Baseline","25% other books","50% other books","75% other books")],
+            ["A   /   Regularization","B   /   Five additional books"]):
+        for color,mode,label in zip(COLORS,variants,labels):
+            values=[float(r["val_loss"]) for r in data if r["mode"]==mode]
+            if len(values)!=180:
+                plt.close(fig)
+                return
+            scores=np.array(values).reshape(3,60)
+            avg=scores.mean(axis=0)
+            ax.plot(steps,avg,label=label,color=color,lw=2)
+            ax.fill_between(steps,scores.min(axis=0),scores.max(axis=0),color=color,alpha=.10)
+            ax.scatter(steps[avg.argmin()],min(avg),color=color,edgecolor="white",zorder=5)
+        ax.set_title(title)
+        ax.set_xticks([0,3000,6000,9000,12000],["0","3k","6k","9k","12k"])
+        ax.grid(axis="y",alpha=.18)
+        ax.set(xlim=(0,12000),xlabel="Optimizer steps")
+        ax.legend(loc="upper left",fontsize=9)
+    axes[0].set_ylabel("Validation CE (nats / byte)")
+    export(fig,"overfit")
+
+
 def memory():
     data = table("profile")
     modes = ["full","lora","bf16_lora"]
@@ -134,8 +185,11 @@ if __name__=="__main__":
         memory()
     if (DEST/"revisions.csv").exists():
         revision_plot()
+    if (DEST/"order.csv").exists() and len(table("order"))==30:
+        order_plot()
     maps()
     curves()
+    overfit()
     if (DEST/"causality.csv").exists():
         grid("causality",table("causality"),["baseline","no_pos","no_mask"],
              ["Baseline","No position","No mask"],["all_ce","last_ce"],["Nats / byte"]*2,
