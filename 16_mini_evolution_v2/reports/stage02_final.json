@@ -1,0 +1,14 @@
+{
+  "version": 3,
+  "n": 30,
+  "correct": 27,
+  "refused": 0,
+  "words": 116,
+  "p50_ms": 0.1949588768184185,
+  "p95_ms": 0.20875409245491028,
+  "budget": 120,
+  "attempts": 1,
+  "restored": 0,
+  "lock_sha256": "3760b086849cafc47c34fd35f6c108ab94c3fa859433f8a466f40acb99c9923d",
+  "trace_sha256": "9cabc22c91b387807c5163fcdf53da4aa3511b9588265d4f64dd07ad3e7262e0"
+}

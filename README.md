@@ -3,7 +3,7 @@
 一套「读论文 → 写最小复现 → 做对照实验 → 写失败分析」的 16 周 LLM 全生命周期实践仓库。
 正式 GPU 实验固定使用单张 H100 80GB，RTX 4090 只作手动备用。CPU 离线实验、本机 5060 调试和正式结果分开保存。W01/W02 沿用原入口，W03–W16 在根目录统一运行。
 
-**[第一阶段总报告](reports/stage01.md)** · [基础实验与图表](reports/h100_baseline.md) · [离线验证](reports/offline_20261215.md) · [单卡执行方案](H100_EXPERIMENTS.md) · [启动脚本](stage_h100.py)
+**[第二阶段方案](H100_EXPERIMENTS.md#第二阶段)** · [W16 独立评测](16_mini_evolution_v2/reports/stage02_study.md) · **[第一阶段总报告](reports/stage01.md)** · [基础实验与图表](reports/h100_baseline.md) · [离线验证](reports/offline_20261215.md) · [单卡执行方案](H100_EXPERIMENTS.md) · [启动脚本](stage_h100.py)
 
 - 计划原文：[`LLM_Atlas_16周计划与论文目录对齐_V3.html`](./LLM_Atlas_16周计划与论文目录对齐_V3.html)（离线可开，含 137 篇文献目录与进度勾选）
 - 主线：数据 → 预训练 → 后训练 → 推理服务 → 感知与行动 → 反馈与改进
@@ -29,7 +29,7 @@
 | W13 | [`13_stateful_sandbox_agent`](./13_stateful_sandbox_agent) | Stateful Sandbox Agent | AGENT · P1 | Sandbox Agent + Trace + Retry/Resume 演示 + 20 题评测 | 工作流 20/20，模型 13/20，重试重放 18/20 |
 | W14 | [`14_injection_defense_lab`](./14_injection_defense_lab) | Injection Defense Lab | SECURITY · P1 | 攻防对照 JSONL + 权限矩阵 + 风险登记册 | 40 例策略测试通过 |
 | W15 | [`15_four_layer_update`](./15_four_layer_update) | Four-Layer Update | IMPROVE · P1 | continual-learning notebook + 4 层改进矩阵 + forgetting 曲线 | 线性基线和三种子 LoRA 回放已测 |
-| W16 | [`16_mini_evolution_v2`](./16_mini_evolution_v2) | Mini Evolution v2 | IMPROVE · P0 | 版本化候选档案 + 评测脚本 + 3–5 页研究报告 | 开发集已测，终测保留 |
+| W16 | [`16_mini_evolution_v2`](./16_mini_evolution_v2) | Mini Evolution v2 | IMPROVE · P0 | 版本化候选档案 + 评测脚本 + 3–5 页研究报告 | 开发 30/30，独立终测 27/30，已回滚 |
 
 ## 每周任务速查
 

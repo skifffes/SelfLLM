@@ -112,7 +112,8 @@ def sample(pools, counts, length, rng, device):
 def sdpa(q, k, v, n_head, mask, attn_drop):
     b, t, c = q.shape
     heads = [x.reshape(b, t, n_head, -1).transpose(1, 2) for x in (q, k, v)]
-    y = F.scaled_dot_product_attention(*heads, is_causal=mask is not None)
+    y = F.scaled_dot_product_attention(*heads, is_causal=mask is not None,
+                                       dropout_p=attn_drop.p if attn_drop is not None and attn_drop.training else 0.)
     return y.transpose(1, 2).reshape(b, t, c), None
 
 
@@ -125,7 +126,7 @@ class Recompute(nn.Module):
         return checkpoint(self.block, x, use_reentrant=False)
 
 
-def measure(cfg, device, train, val, shape, counts, settings, deadline, log, partition):
+def measure(cfg, device, train, val, shape, counts, settings, deadline, log, partition, observe=None):
     depth, width, heads = shape
     precision, recompute, accum, backend = settings
     model.attention = sdpa if backend == "sdpa" else manual_attention
@@ -136,10 +137,11 @@ def measure(cfg, device, train, val, shape, counts, settings, deadline, log, par
     micro, weight = partition(batch, accum) if partition else (batch, 1)
     if device == "cuda":
         torch.cuda.empty_cache()
-    net = model.MiniGPT(256, n_ctx=length, d_model=width, n_head=heads, n_layer=depth).to(device)
+    net = model.MiniGPT(256, n_ctx=length, d_model=width, n_head=heads, n_layer=depth,
+                        dropout=cfg.get("dropout", 0.)).to(device)
     if recompute:
         net.blocks = nn.ModuleList(Recompute(block) for block in net.blocks)
-    opt = torch.optim.AdamW(net.parameters(), lr=cfg["lr"])
+    opt = torch.optim.AdamW(net.parameters(), lr=cfg["lr"], weight_decay=cfg.get("weight_decay", .01))
     scaler = torch.cuda.amp.GradScaler(enabled=precision == "fp16")
     dtype = {"bf16": torch.bfloat16, "fp16": torch.float16, "fp32": torch.float32}[precision]
     params = net.num_params(non_embedding=False)
@@ -175,6 +177,8 @@ def measure(cfg, device, train, val, shape, counts, settings, deadline, log, par
             if interval and (step + 1) % interval == 0:
                 eval_start = time.perf_counter()
                 val_scores = validate(net, val, seed, cfg, batch, length, device)
+                if observe is not None:
+                    observe(net, step + 1)
                 net.train()
                 eval_time += time.perf_counter() - eval_start
             log.writerow([tag, step + 1, value, *val_scores])

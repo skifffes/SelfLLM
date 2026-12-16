@@ -1,6 +1,6 @@
 # SelfLLM · 单卡实验运行说明
 
-2026-12-15 更新。首选 8 卡节点上的一张空闲 H100 80GB。备用设备是单张 RTX 4090，只有显式选择后才会使用。本地 5060 和 CPU 用于调试与离线验证。
+2026-12-16 更新。首选 8 卡节点上的一张空闲 H100 80GB。备用设备是单张 RTX 4090，只有显式选择后才会使用。本地 5060 和 CPU 用于调试与离线验证。
 
 [16 周目录](README.md) · [第一阶段实测](reports/stage01.md) · [三种子基础结果](reports/h100_baseline.md) · [离线实验](reports/offline_20261215.md)
 
@@ -87,3 +87,33 @@ python finish_h100.py --weights-root /path/to/weights --execute
 已完成组的指标保存在各周 `outputs/`，控制台记录和阶段状态位于 `stage_logs/`。中断后从未完成的组重新开始，不支持恢复一半的优化器状态。若最后的 controls_h100.py 中断，确认原进程已退出，保留失败日志和未完成的输出到其他目录，在原执行命令增加 `--start-at <active.json 中的任务名>` 即可从该组重跑。保留完整输出在个人目录，仓库只提交去除私人路径后的配置、指标和图表。
 
 在包含已完成输出的项目目录中执行 `python summarize_study.py` 汇总 W03/W04 扩展结果。执行 `python summarize_qwen.py` 汇总已完成的模型级指标，W05 只取独立基座复跑。数据、输入清单和模型不入库，重新汇总图片评测时需保留准备阶段的 `11_mini_multimodal_desk/data/image.json`。运行 `python plot_qwen.py` 可从已提交的 CSV 重画 W05、W06、W08、W15 图表。
+
+## 第二阶段
+
+在同一个人项目目录下新建 `runs/stage02`，与 `runs/stage01` 并列。下列命令从新目录执行。沿用第一阶段的 W01 训练语料、注入样本清单、`outputs/toy_bpe_2000.json`、各周准备好的输入和 W11 图片清单。不要复制旧的训练输出和调度日志。权重只从 `../../weights/` 读取，使用 Qwen3-0.6B、Qwen3-1.7B、clip-vit-base-patch32、whisper-tiny 和 [Qwen2.5-VL-3B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct/tree/66285546d2b821cf421d4f5eb2576359d3770cd3)。
+
+公开素材可在能联网的准备机上获取。安装 requests、pyarrow、ffmpeg 和支持 AV1 的 OpenCV。脚本按 SHA-256 检验下载文件。把 W11、W12 的 `data/public` 原样放入新目录，服务器用 OpenCV 4.10.0.84。两段 AV1 片源可在准备机预解码为无损帧缓存。来源、作者和授权随 [视频清单](stage2/videos.json) 记录。语音源自 [LibriSpeech](https://www.openslr.org/12)，取 [固定版本的公开子集](https://huggingface.co/datasets/sanchit-gandhi/librispeech_asr_dummy/tree/0ecd59e6c3eb60bae5e124ec827f60d5f8e2a2d1)，CC BY 4.0。
+
+```bash
+python -m stage2.materials audio
+python -m stage2.materials video --cache-av1
+python -m stage2.tokens
+python -m stage2.final_eval show
+```
+
+确认只有一张空闲 H100 可见，按顺序执行。去掉 `--execute` 可预览每项的参数与超时分钟数。完整队列由 [run.py](stage2/run.py) 和 [schedule.py](stage2/schedule.py) 定义。
+
+```bash
+set -e
+for phase in scaling core systems regularization; do
+    python -m stage2.run "$phase" --execute
+done
+```
+
+- scaling 跑三种子 × 三配比 × 三种模型，每组 12,000 步。保留其中一组的两个注意力快照。
+- core 包含公开视听材料、偏好优化、推理搜索、过程奖励和整模型静态批处理。
+- systems 包含检索路由、版本记忆、沙箱与策略评估、视觉问答、全参显存对照和新旧知识冲突。
+- regularization 在 25.6M、1∶1 配比下单独改变 dropout 或权重衰减。
+- W16 独立集已使用一次。仅查看 [已冻结结果](16_mini_evolution_v2/reports/stage02_study.md)，终测不在训练队列中。
+
+四个队列共享从 scaling 启动时计时的 270 分钟预算与单卡文件锁。每项成功后在 `stage_logs` 写入同名 .done 文件。中断后先检查日志与当前 GPU 占用，将失败任务的未完成目录单独存档，再从同一阶段启动。程序跳过已完成项，不延长时间。输出保存在各周 `outputs/stage02` 下。
