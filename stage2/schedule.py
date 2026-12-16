@@ -31,3 +31,7 @@ def plan(phase):
         for seed in SEEDS:
             for mode in ("drop10","drop20","decay"):
                 yield f"{mode}_{seed}",["scaling",seed,50,512,mode],12
+    elif phase=="ablation":
+        for seed in SEEDS:
+            for mode in ("baseline","no_pos","no_mask"):
+                yield f"causal_{mode}_{seed}",["ablation",seed,mode],12

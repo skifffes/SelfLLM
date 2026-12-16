@@ -1,0 +1,11 @@
+method,label,accuracy,hits5,hits20
+dot,daisy,19,5,13
+dot,dandelion,7,5,18
+dot,rose,19,5,15
+dot,sunflower,17,5,14
+dot,tulip,20,5,16
+cosine,daisy,19,5,14
+cosine,dandelion,20,5,18
+cosine,rose,18,5,17
+cosine,sunflower,19,5,15
+cosine,tulip,20,5,17

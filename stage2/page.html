@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第二阶段实验记录 · SelfLLM</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#1b324c;font:16px/1.8 "Segoe UI","Microsoft YaHei",sans-serif}
+main,.wrap{max-width:918px;margin:auto;padding:0 20px}
+.top{color:#fff;background:#152d48;padding:36px 0 24px;border-bottom:4px solid #50c8ae}
+a{color:#285998;text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
+.top a,.top small{color:#9de2d2}.top .wrap>div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+h1{margin:16px 0 8px;font-size:clamp(26px,5vw,40px);line-height:1.35}
+.top p{color:#dfedf9;font-size:15px;max-width:700px}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-top:24px}nav a{flex:1;min-width:36px;color:white!important;text-align:center;text-decoration:none;border-radius:6px;background:#284666;font:600 14px/2.6 Consolas,monospace}
+nav a:hover,nav a:focus{background:#137667}
+article{margin:22px 0;border:1px solid #dae1eb;background:white;border-radius:14px;padding:clamp(17px,4vw,36px);scroll-margin-top:14px}
+article:target{border-color:#327c9d;box-shadow:0 0 0 2px #c8e6fa}header{display:flex;gap:14px;align-items:center}
+small{font:700 14px/1.4 Consolas,monospace;letter-spacing:1px}article small{background:#e1f4ef;color:#096254;padding:7px 10px;border-radius:6px}
+h2{font-size:clamp(18px,4vw,24px);margin:0;line-height:1.35}p{margin:12px 0}article p{color:#435875;font-size:15px}.lead{color:#172f48;font-size:17px;font-weight:600}
+footer{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:18px;border-top:1px solid #e6ebf1;padding-top:15px;font-size:14px}footer a:last-child{margin-left:auto}
+img,svg{display:block;width:100%;height:auto}img{max-height:540px;object-fit:contain;margin:12px auto}
+.panel{background:#f5f8fb;padding:18px 14px;border-radius:12px}.filters{display:flex;flex-wrap:wrap;gap:10px}.filters label{display:grid;flex:1;min-width:115px;font-size:13px}
+select{padding:7px;border:1px solid #a9bdd1;color:#183956;background:white;border-radius:6px;font:inherit}
+output,.bottom{display:block;font-size:14px;color:#3a526b;margin:8px 0}.bottom{padding:16px 0 50px}
+input{width:100%;accent-color:#195f91;cursor:pointer}.key{display:flex;gap:18px;font-size:14px;font-weight:bold;margin-top:12px}
+@media(max-width:560px){main,.wrap{padding:0 10px}.top{padding-top:24px}nav a{flex-basis:11%}.panel{padding:12px 8px}article{padding:15px 12px}.lead{font-size:16px}header{gap:9px}.filters label{min-width:100px}svg{font-size:22px}}
+</style>
+<div class="top" id="top"><div class="wrap">
+<div><small>SELFLLM &nbsp; / &nbsp; 02 &nbsp; · &nbsp; 2026.12.16</small><a href="../../@atlas#plan">返回课程目录 ↗</a></div>
+<h1>第二阶段实验记录</h1>
+<p>单张 H100 80GB 串行训练与评测。分词、调度模拟和版本验收在 CPU 上完成。点选周次查看实验条件、结果与原始指标表。</p>
+<nav aria-label="按周跳转">@nav</nav>
+</div></div>
+<main>@cards
+<div class="bottom"><a href="#top">回到顶部 ↑</a>　<a href="../../H100_EXPERIMENTS.md">复现指南</a>　<a href="../stage01.md">第一阶段报告</a></div>
+</main>
+</html>

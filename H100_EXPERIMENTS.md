@@ -105,7 +105,7 @@ python -m stage2.final_eval show
 
 ```bash
 set -e
-for phase in scaling core systems regularization; do
+for phase in scaling core systems regularization ablation; do
     python -m stage2.run "$phase" --execute
 done
 ```
@@ -114,6 +114,9 @@ done
 - core 包含公开视听材料、偏好优化、推理搜索、过程奖励和整模型静态批处理。
 - systems 包含检索路由、版本记忆、沙箱与策略评估、视觉问答、全参显存对照和新旧知识冲突。
 - regularization 在 25.6M、1∶1 配比下单独改变 dropout 或权重衰减。
+- ablation 沿用 W03 的字节级数据与模型设置，补做 W02 位置编码与掩码消融，输出放在 W03 的同一实验目录。
 - W16 独立集已使用一次。仅查看 [已冻结结果](16_mini_evolution_v2/reports/stage02_study.md)，终测不在训练队列中。
 
-四个队列共享从 scaling 启动时计时的 270 分钟预算与单卡文件锁。每项成功后在 `stage_logs` 写入同名 .done 文件。中断后先检查日志与当前 GPU 占用，将失败任务的未完成目录单独存档，再从同一阶段启动。程序跳过已完成项，不延长时间。输出保存在各周 `outputs/stage02` 下。
+五个队列共享从 scaling 启动时计时的 270 分钟预算与单卡文件锁。每项成功后在 `stage_logs` 写入同名 .done 文件。中断后先检查日志与当前 GPU 占用，将失败任务的未完成目录单独存档，再从同一阶段启动。程序跳过已完成项，不延长时间。输出保存在各周 `outputs/stage02` 下。
+
+运行 `python -m stage2.summarize` 从完成的任务提取汇总表，排除短测与模型原文。运行 `python -m stage2.plots` 绘制曲线，重画注意力热图还需要保留原始的 attn 文件。

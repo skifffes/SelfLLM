@@ -138,7 +138,9 @@ def measure(cfg, device, train, val, shape, counts, settings, deadline, log, par
     if device == "cuda":
         torch.cuda.empty_cache()
     net = model.MiniGPT(256, n_ctx=length, d_model=width, n_head=heads, n_layer=depth,
-                        dropout=cfg.get("dropout", 0.)).to(device)
+                        dropout=cfg.get("dropout", 0.),
+                        use_pos_emb=cfg.get("use_pos_emb", True),
+                        use_causal_mask=cfg.get("use_causal_mask", True)).to(device)
     if recompute:
         net.blocks = nn.ModuleList(Recompute(block) for block in net.blocks)
     opt = torch.optim.AdamW(net.parameters(), lr=cfg["lr"], weight_decay=cfg.get("weight_decay", .01))

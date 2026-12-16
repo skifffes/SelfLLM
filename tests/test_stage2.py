@@ -23,7 +23,7 @@ from stage2.vision import sequences
 
 class Design(unittest.TestCase):
     def test_queue(self):
-        plans=[j for phase in ("scaling","core","systems","regularization") for j in jobs(phase)]
+        plans=[j for phase in ("scaling","core","systems","regularization","ablation") for j in jobs(phase)]
         self.assertEqual(len(plans),len(set(j[0] for j in plans)))
         self.assertEqual(len(list(jobs("scaling"))),27)
         for _,cmd,_ in plans:

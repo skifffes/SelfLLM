@@ -1,0 +1,41 @@
+<section class="panel" aria-label="训练曲线对照">
+<div class="filters">
+<label>模型参数<select id="width"><option value="320">7.64M</option><option value="512" selected>25.61M</option><option value="640">49.73M</option></select></label>
+<label>语料 A 占比<select id="ratio"><option value="25">25%</option><option value="50" selected>50%</option><option value="75">75%</option></select></label>
+<label>训练种子<select id="seed"><option>1337</option><option>2026</option><option>3407</option></select></label>
+<label>训练设置<select id="mode"><option value="curve">基线</option><option value="drop10">Dropout 0.1</option><option value="drop20">Dropout 0.2</option><option value="decay">衰减 0.1</option></select></label>
+</div>
+<div class="key"><span style="color:#2256ad">● 验证损失</span><span style="color:#ac4319">● 当前训练批损失</span></div>
+<svg id="chart" viewBox="0 0 660 270" role="img" aria-label="按训练步数显示每字节交叉熵"></svg>
+<input type="range" min="1" max="60" step="1" value="6" id="step" aria-label="训练步数，每格 200 步">
+<output id="stats" aria-live="polite"></output>
+</section>
+<script>
+(()=>{
+ const series=@curves;
+ const $=id=>document.getElementById(id);
+ function draw(){
+  const key=[$('width').value,$('ratio').value,$('seed').value].join('/');
+  for(const o of $('mode').options)o.disabled=!series[o.value+'/'+key];
+  if(!series[$('mode').value+'/'+key])$('mode').value='curve';
+  const data=series[$('mode').value+'/'+key], vals=data.map(d=>d[0]);
+  const idx=+$('step').value-1, best=vals.indexOf(Math.min(...vals));
+  const x=i=>52+560*i/59, max=Math.max(4,Math.ceil(Math.max(...data.flat()))), y=v=>230-210*v/max;
+  let svg='';
+  for(let t=0;t<=4;t++){
+   const v=max*t/4;
+   svg+='<line x1="52" x2="612" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#dbe3ed"/><text text-anchor="end" fill="#47617b" x="43" y="'+(y(v)+5)+'">'+(+v.toFixed(2))+'</text>';
+  }
+  for(const j of [0,14,29,44,59])svg+='<text x="'+x(j)+'" y="258" text-anchor="middle" fill="#47617b">'+((j+1)*200)+'</text>';
+  svg+='<path stroke="#435875" stroke-dasharray="4 4" d="M'+x(idx)+' 20 V230"/>';
+  ['#2256ad','#ac4319'].forEach((color,k)=>{
+   svg+='<polyline stroke="'+color+'" stroke-width="3" fill="none" points="'+data.map((d,i)=>x(i)+','+y(d[k])).join(' ')+'"/>';
+   svg+='<circle cx="'+x(idx)+'" cy="'+y(data[idx][k])+'" r="6" fill="'+color+'" stroke="white" stroke-width="2"/>';
+  });
+  $('chart').innerHTML=svg;
+  $('stats').textContent='第 '+((idx+1)*200)+' 步　验证 '+vals[idx].toFixed(4)+'　训练 '+data[idx][1].toFixed(4)+'　｜　验证最低点在第 '+((best+1)*200)+' 步，损失 '+vals[best].toFixed(4)+'。';
+ }
+ for(const id of ['width','ratio','seed','mode','step'])$(id).addEventListener('input',draw);
+ draw();
+})();
+</script>
