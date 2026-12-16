@@ -121,4 +121,4 @@ done
 
 各队列共享从 scaling 启动时计时的 270 分钟预算与单卡文件锁。每项成功后在 `stage_logs` 写入同名 .done 文件。中断后先检查日志与当前 GPU 占用，将失败任务的未完成目录单独存档，再从同一阶段启动。程序跳过已完成项，不延长时间。输出保存在各周 `outputs/stage02` 下。
 
-运行 `python -m stage2.summarize` 从完成的任务提取汇总表，排除短测与模型原文。运行 `python -m stage2.plots` 绘制曲线，重画注意力热图还需要保留原始的 attn 文件。
+运行 `python -m stage2.summarize` 从完成的任务提取汇总表，排除短测与模型原文。运行 `python -m stage2.plots` 绘制曲线，重画注意力热图还需要保留原始的 attn 文件。审核各项统计并同步修订 reports/stage02/weeks.json 后执行 `python -m stage2.publish`，更新报告和原计划页。结果摘要由人工核对，不会随训练自动改写。

@@ -3,7 +3,7 @@
 一套「读论文 → 写最小复现 → 做对照实验 → 写失败分析」的 16 周 LLM 全生命周期实践仓库。
 正式 GPU 实验固定使用单张 H100 80GB，RTX 4090 只作手动备用。CPU 离线实验、本机 5060 调试和正式结果分开保存。W01/W02 沿用原入口，W03–W16 在根目录统一运行。
 
-**[第二阶段离线交互报告](reports/stage02/index.html)** · **[第二阶段方案](H100_EXPERIMENTS.md#第二阶段)** · [W16 独立评测](16_mini_evolution_v2/reports/stage02_study.md) · **[第一阶段总报告](reports/stage01.md)** · [基础实验与图表](reports/h100_baseline.md) · [离线验证](reports/offline_20261215.md) · [单卡执行方案](H100_EXPERIMENTS.md) · [启动脚本](stage_h100.py)
+**[第二阶段总报告](reports/stage02/README.md)** · **[第二阶段离线交互报告](reports/stage02/index.html)** · **[第二阶段方案](H100_EXPERIMENTS.md#第二阶段)** · [W16 独立评测](16_mini_evolution_v2/reports/stage02_study.md) · **[第一阶段总报告](reports/stage01.md)** · [基础实验与图表](reports/h100_baseline.md) · [离线验证](reports/offline_20261215.md) · [单卡执行方案](H100_EXPERIMENTS.md) · [启动脚本](stage_h100.py)
 
 - 计划原文：[`LLM_Atlas_16周计划与论文目录对齐_V3.html`](./LLM_Atlas_16周计划与论文目录对齐_V3.html)（离线可开，含 137 篇文献目录与进度勾选）
 - 主线：数据 → 预训练 → 后训练 → 推理服务 → 感知与行动 → 反馈与改进
@@ -170,4 +170,4 @@ export HTTPS_PROXY=http://127.0.0.1:7897 HTTP_PROXY=http://127.0.0.1:7897
 
 ## 说明
 
-计划版本 V3（2026-11-11），137 篇文献中 73 篇进入正式课程、64 篇为扩展阅读。学习进度以计划页的勾选与导出的 JSON 备份为准，本仓库只跟踪代码与笔记。
+计划版本 V3（2026-11-11），137 篇文献中 73 篇进入正式课程、64 篇为扩展阅读。学习进度以计划页的勾选与导出的 JSON 备份为准，本仓库跟踪代码、笔记与脱敏后的实验指标。

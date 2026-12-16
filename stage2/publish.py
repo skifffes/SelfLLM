@@ -44,6 +44,28 @@ def atlas(weeks):
     path.write_text(text,encoding="utf8",newline="\n")
 
 
+def markdown(weeks):
+    parts = ["# 第二阶段实验记录", "2026-12-16 · 单张 H100 80GB · 三种子训练与离线对照",
+             "[课程总览](../../README.md) · [交互曲线](index.html) · [复现步骤](../../H100_EXPERIMENTS.md#第二阶段)",
+             "在本地打开 index.html 可以切换训练配置和步数。GitHub 页面直接显示下列结果。每组数据的详细口径见对应实验脚本。",
+             "重复运行采用种子 1337、2026、3407。同一套保留题上的重复评测按运行次数合计，不能当作等量的独立题目。时延不含排队和网络时间，吞吐按批次统计。原始素材、逐题模型文本和权重保存在个人目录。"]
+    if (DEST/"timing.csv").is_file():
+        parts.append("[单卡运行时间表](timing.csv)")
+    for number,row in sorted(weeks.items(),key=lambda x:int(x[0])):
+        n=int(number)
+        parts.extend([f'## W{n:02} · {row["title"]}',row["summary"],row["detail"]])
+        if "figure" in row:
+            label,src = row["figure"]
+            parts.append(f"![{label}]({src})")
+        if n==3:
+            parts.append("![等比例混合的三种子验证曲线](duration.png)")
+        parts.append(" · ".join(f"[{Path(f).name}]({f})" for f in row["files"]))
+    parts.extend(["## 公开材料与计时边界",
+                  "语音取自 [LibriSpeech](https://www.openslr.org/12) 的[固定子集](https://huggingface.co/datasets/sanchit-gandhi/librispeech_asr_dummy/tree/0ecd59e6c3eb60bae5e124ec827f60d5f8e2a2d1)，按 CC BY 4.0 标注。图片来自 [TF Flowers](https://www.tensorflow.org/datasets/catalog/tf_flowers)，抽样及署名方式见[图片说明](../../11_mini_multimodal_desk/README.md)。[视频清单](../../stage2/videos.json)记录各片段来源、作者、许可与摘要。自录材料另有独立入口。",
+                  "W08 的调度模拟固定 120 个请求，每隔 110 ms 到达一个。假设预填充耗时为 5 加输入长度除以 100 毫秒，解码每步为 12 加活跃请求数乘以 0.8 毫秒。队列逐个处理预填充。固定批次全部结束后才能补充请求，连续批处理每步可补位。模型参数为假设值，模拟结果单独存表。"])
+    (DEST/"README.md").write_text("\n\n".join(parts)+"\n",encoding="utf8",newline="\n")
+
+
 def site(weeks):
     cards, nav = [], []
     for number,row in sorted(weeks.items(),key=lambda x:int(x[0])):
@@ -81,5 +103,6 @@ def site(weeks):
 
 if __name__=="__main__":
     rows = read(DEST/"weeks.json")
+    markdown(rows)
     site(rows)
     atlas(rows)

@@ -1,0 +1,7 @@
+method,mixed,n,correct,wrong_label,rejected,generated,seconds
+enforced,False,20,20,0,0,40,0.6708415
+enforced,True,20,0,0,20,80,1.3026989
+plain,False,20,20,0,0,40,1.1844866
+plain,True,20,10,10,0,40,0.6680298
+tagged,False,20,20,0,0,40,0.6708415
+tagged,True,20,0,10,10,80,1.3026989

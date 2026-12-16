@@ -2,6 +2,14 @@
 
 对单层因果注意力做缓存开关对照。预热后同步计时，用相同输入检查每个追加位置的数值一致性。
 
+## 第二阶段实测
+
+4,096 token 输入下，批量从 1 增到 16，整批解码吞吐从 63.64 增至 362.45 token/s，首 token 等待时间从 54.46 升至 741.49 ms。
+
+单张 H100 上运行 Qwen3-1.7B，BF16、SDPA、开启 KV 缓存。5 个长度 × 4 档静态批量，每组预热 5 次、实测 30 次，固定生成 64 个 token。报告中位数，吞吐只计算首 token 后的 63 步，P95 为整批总时延。另附 120 个请求的调度模拟，采用假设耗时，不能视为 vLLM 实测。
+
+[batches.csv](../reports/stage02/batches.csv) · [queue_simulated.csv](../reports/stage02/queue_simulated.csv) · [交互报告](../reports/stage02/index.html#w8) · [全部结果](../reports/stage02/README.md)
+
 ## 本次进度
 
 [单张 H100 三种子实测](../reports/h100_baseline.md) · [逐组数据](reports/h100.csv)

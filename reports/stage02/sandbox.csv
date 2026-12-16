@@ -1,0 +1,5 @@
+mode,n,success,steps,duplicates,calls,generated,seconds
+retry,20,18,84,0,66,910,14.7717186
+review,20,13,94,0,188,2552,42.0929569
+solo,20,13,94,0,94,1246,20.9167792
+workflow,20,20,80,0,0,0,0

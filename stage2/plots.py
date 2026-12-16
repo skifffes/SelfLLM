@@ -89,7 +89,51 @@ def grid(name,rows,groups,labels,keys,axes_names,headings,field):
     export(fig,name)
 
 
+def memory():
+    data = table("profile")
+    modes = ["full","lora","bf16_lora"]
+    fig, ax = plt.subplots(figsize=(8,3.7),layout="constrained")
+    y = np.arange(len(modes))
+    left = np.zeros(3)
+    for color,field,label in zip(COLORS,["weights_mib","gradients_mib","adam_mib"],["Weights","Gradients","Adam state"]):
+        vals = np.array([np.mean([float(i[field]) for i in data if i["mode"]==m])/1024 for m in modes])
+        ax.barh(y,vals,left=left,height=.55,color=color,label=label)
+        left += vals
+    peak = [np.mean([float(i["peak_mib"]) for i in data if i["mode"]==m])/1024 for m in modes]
+    ax.scatter(peak,y,color=INK,zorder=4,label="Measured peak",marker="D")
+    for i,v in enumerate(peak):
+        ax.text(v+.7,i,f"{v:.2f}",va="center")
+    ax.set_yticks(y,["Full FT","LoRA / FP32","LoRA / BF16"])
+    ax.set(xlim=(0,32),xlabel="GiB",ylim=(2.65,-.6))
+    ax.set_title("Qwen3-1.7B   /   training memory at 1,024 tokens")
+    ax.legend(ncol=4,loc="lower center",fontsize=9,bbox_to_anchor=(.5,-.38))
+    export(fig,"profile")
+
+
+def revision_plot():
+    data = table("revisions")
+    groups = ["changed","retained","added","unseen"]
+    fig,ax = plt.subplots(figsize=(8,4),layout="constrained")
+    for j,(color,mode,label) in enumerate(zip(COLORS,["B","naive","filtered"],["New only","Unfiltered replay","Current facts only"])):
+        y = []
+        for g in groups:
+            rows = [r for r in data if r["phase"]==mode and r["group"]==g]
+            y.append(100*sum(int(r["correct"]) for r in rows)/sum(int(r["n"]) for r in rows))
+        bars = ax.bar(np.arange(4)+(j-1)*.23,y,.216,color=color,label=label)
+        ax.bar_label(bars,fmt="%.1f",padding=3,fontsize=9)
+    ax.set_xticks(range(4),["Changed","Retained","New","Unseen"])
+    ax.set(ylim=(0,111),ylabel="Accuracy (%)")
+    ax.axhline(50,color=INK,lw=.8,linestyle=":")
+    ax.legend(ncol=3,loc="lower center",bbox_to_anchor=(.5,-.28))
+    ax.set_title("Versioned facts   /   three seeds, 25% replay when enabled")
+    export(fig,"revisions")
+
+
 if __name__=="__main__":
+    if (DEST/"profile.csv").exists():
+        memory()
+    if (DEST/"revisions.csv").exists():
+        revision_plot()
     maps()
     curves()
     if (DEST/"causality.csv").exists():
