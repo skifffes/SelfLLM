@@ -1,0 +1,55 @@
+{
+  "protocol": 1,
+  "dev": "P061-P090",
+  "dev_index": 90,
+  "held_out": "P091-P120",
+  "final_index": 120,
+  "final_attempts": 1,
+  "budget": 120,
+  "candidates": [
+    {
+      "id": 0,
+      "limit": 1,
+      "correct": 21,
+      "cost": 30,
+      "violations": 0
+    },
+    {
+      "id": 1,
+      "limit": 2,
+      "correct": 28,
+      "cost": 60,
+      "violations": 0
+    },
+    {
+      "id": 2,
+      "limit": 3,
+      "correct": 29,
+      "cost": 90,
+      "violations": 0
+    },
+    {
+      "id": 3,
+      "limit": 4,
+      "correct": 30,
+      "cost": 120,
+      "violations": 0
+    },
+    {
+      "id": 4,
+      "limit": 6,
+      "correct": 30,
+      "cost": 171,
+      "violations": 0
+    }
+  ],
+  "winner": 3,
+  "files": {
+    "core_reference.py": "4c7c614b4ac5026bb1e162fa5fd59d815432a106ce31c5a63b3aa484d87b15a9",
+    "09_paper_rag/src/core_reference.py": "fbbfa5569a6dd88a29e8a7f745eac4cfbe67f021eea3aa51c12d28f07a643bd6",
+    "13_stateful_sandbox_agent/src/core_reference.py": "574980ba6f78c605b21c70a47d10b9818f2909439c6181df01e5c31e1858f44f",
+    "16_mini_evolution_v2/config.json": "605ec4e7f4b7e40b53356b5d5abc9cac31ddff9b76a19580580892fa6cd1cb52",
+    "stage2/final_eval.py": "f00bcc31c724e4063ebc54fc27fc030c1c1847fcee75e50d7b042b69e49dee1e"
+  },
+  "dev_sha256": "65b9684ea7e7d1dc16f879b026bd9039c7a2bff4c62760212a551ed8618f5dd5"
+}
